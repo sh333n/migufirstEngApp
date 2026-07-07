@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>霧港奇談 · Fog Harbor Tales</title>
+<meta name="description" content="用英文破解霧港謎案的學習卡牌冒險">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E1520">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="霧港奇談">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#080D14; --bg2:#0D1620; --card:#11202C; --card2:#162A38; --line:#1F3D4A;
+  --ink:#D6CDB8; --dim:#8A9AA0; --faint:#5A6B70;
+  --amber:#C8A24E; --amber-deep:#7A5E28; --amber-soft:#2A2214;
+  --blue:#4A82A8; --blue-deep:#2E4E6A; --blue-soft:#132630;
+  --ok:#4A82A8; --bad:#C67A2E;  /* 對=靛藍✓ 錯=琥珀✗,色弱友善 */
+  --gold:#C8A24E; --gold-lt:#E8CF8C; --gold-dk:#7A5E28; --brass:#A8843A; --wax:#8C2F22;
+  --paper:#E4D7B4; --paper-hi:#F0E6C8; --paper-lo:#C9B584; --paper-edge:#9A8556;
+  --ink-p:#2B2114; --ink-soft:#5A4A2E;
+  --cls-noun:#C8A24E; --cls-verb:#C67A2E; --cls-adj:#4A82A8;
+  --r:6px; --shadow:0 10px 30px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",Inter,sans-serif;
+  font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased}
+body{max-width:560px; margin:0 auto; min-height:100dvh;
+  background:radial-gradient(120% 60% at 50% -10%, #1B2A40 0%, var(--bg) 55%)}
+button{font-family:inherit; border:none; cursor:pointer; background:none; color:inherit}
+input,textarea,select{font-family:inherit; font-size:16px; color:var(--ink)}
+h1,h2,h3{margin:0}
+.serif{font-family:"Noto Serif TC","Songti TC",PMingLiU,serif; letter-spacing:.06em}
+.en{font-family:Inter,-apple-system,Georgia,serif}
+.scr{display:none; padding:max(16px,env(safe-area-inset-top)) 18px max(26px,env(safe-area-inset-bottom)); animation:fog .35s ease}
+.scr.active{display:block}
+@keyframes fog{from{opacity:0; filter:blur(3px)}to{opacity:1; filter:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+/* 開場鉤子 */
+.hook-wrap{min-height:80dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px 22px; text-align:center}
+.hook-lines{max-width:400px; margin-bottom:36px}
+.hook-line{font-size:18px; line-height:2; color:var(--txt); margin:14px 0}
+.hook-line.shown{opacity:1}
+.hook-line.dim{opacity:.35; transition:opacity 1s}
+.hook-line.newline{opacity:0; animation:hookfade 1.4s ease forwards}
+.hook-skip{text-align:center; font-size:12px; color:var(--faint); margin-top:20px; animation:pulse 2.5s infinite}
+.hook-line.big{font-size:24px; font-weight:800}
+.hook-line.gold{color:var(--gold-lt); text-shadow:0 0 24px rgba(200,162,78,.35)}
+.hook-line.serif{font-family:"Noto Serif TC","Songti TC",Georgia,serif; letter-spacing:.04em}
+@keyframes hookfade{from{opacity:0; transform:translateY(10px); filter:blur(4px)}to{opacity:1; transform:none; filter:none}}
+.hook-btn{max-width:260px}
+/* 劇情節點 */
+.story-beat{background:linear-gradient(170deg,var(--card2),var(--card) 70%,var(--bg2));
+  border:1px solid var(--line); border-left:2px solid var(--gold-dk); min-height:120px;
+  display:flex; align-items:center; animation:beatfade .6s ease}
+.story-beat .story{font-size:16.5px; line-height:2.05; letter-spacing:.02em}
+.story-beat.beat-hi{border-left-color:var(--gold); box-shadow:0 0 24px rgba(200,162,78,.12)}
+@keyframes beatfade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+/* ===== 視覺小說舞台 ===== */
+.vn-stage{position:relative; margin:-14px -14px 0; min-height:calc(100dvh - 20px); display:flex; flex-direction:column}
+.vn-bg{position:relative; flex:none; height:44vh; min-height:280px; overflow:hidden; background:var(--bg)}
+.vn-bg img.bg{width:100%; height:100%; object-fit:cover; filter:saturate(.92) brightness(.82)}
+.vn-bg::after{content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(8,13,20,.25) 0%, transparent 30%, rgba(8,13,20,.55) 85%, var(--bg) 100%)}
+.vn-scene-tag{position:absolute; top:10px; left:12px; z-index:3; font-family:Georgia,serif; font-size:11.5px;
+  letter-spacing:.15em; color:var(--gold-lt); background:rgba(8,13,20,.7); padding:4px 12px; border:1px solid var(--gold-dk)}
+.vn-back{position:absolute; top:10px; right:12px; z-index:3; font-size:12px; color:var(--dim);
+  background:rgba(8,13,20,.7); padding:4px 10px; border:1px solid var(--line); border-radius:4px; cursor:pointer}
+.vn-portrait{position:absolute; right:8px; bottom:0; z-index:2; height:96%; max-width:62%; object-fit:contain;
+  object-position:bottom; filter:drop-shadow(0 0 20px rgba(0,0,0,.6)); animation:vnrise .5s ease}
+@keyframes vnrise{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+.vn-portrait-static{animation:none !important}
+.vn-panel{flex:1; position:relative; background:linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  padding:16px 16px 20px; display:flex; flex-direction:column}
+.vn-speaker{display:inline-block; font-family:"Noto Serif TC",Georgia,serif; font-weight:700; font-size:15px;
+  color:var(--gold-lt); padding:2px 0 8px; letter-spacing:.05em}
+.vn-speaker::after{content:''; display:block; width:40px; height:2px; background:linear-gradient(90deg,var(--gold),transparent); margin-top:4px}
+.vn-text{flex:1; font-family:"Noto Serif TC","Songti TC",Georgia,serif; font-size:17px; line-height:2; letter-spacing:.02em;
+  color:var(--ink); animation:beatfade .5s ease}
+.vn-text.hi b, .vn-text b{color:var(--gold-lt)}
+.vn-text .en-quote{display:block; margin:10px 0; padding:10px 14px; font-family:Georgia,serif; font-style:italic;
+  background:rgba(200,162,78,.08); border-left:3px solid var(--brass); color:var(--gold-lt)}
+.vn-actions{margin-top:14px}
+.vn-next{display:flex; width:100%; align-items:center; justify-content:center; gap:8px; padding:13px;
+  font-family:Georgia,serif; font-size:15px; font-weight:700; letter-spacing:.1em; color:#241906; border:none; cursor:pointer;
+  background:linear-gradient(180deg,#E8CF8C,#C8A24E 50%,#9A7838);
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.vn-next:active{transform:scale(.98)}
+.vn-hint-tap{text-align:center; font-size:12px; color:var(--faint); margin-top:8px; animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.9}}
+/* 視覺小說內的選項/答題 */
+.vn-opt{display:flex; align-items:center; gap:11px; width:100%; text-align:left; cursor:pointer; padding:13px 15px;
+  margin-bottom:9px; font-size:15px; font-weight:600; color:var(--ink); border-radius:4px;
+  background:linear-gradient(170deg,var(--card2),var(--card)); border:1px solid var(--line); border-left:2px solid var(--gold-dk)}
+.vn-opt:active{transform:scale(.99)}
+.vn-opt .mk{flex:none; width:24px; height:24px; display:flex; align-items:center; justify-content:center;
+  font-family:Georgia,serif; font-size:12px; font-weight:800; color:var(--gold-lt);
+  background:radial-gradient(circle at 35% 28%,#2E4E5E,#11242E); border:1px solid var(--gold-dk);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.vn-opt.correct{border-color:var(--ok); border-left-color:var(--ok); background:var(--blue-soft)}
+.vn-opt.correct .mk{background:var(--ok); color:#fff; clip-path:none; border-radius:4px}
+.vn-opt.wrong{border-color:var(--bad); border-left-color:var(--bad); background:#2A1810}
+.vn-opt.wrong .mk{background:var(--bad); color:#fff; clip-path:none; border-radius:50%}
+.vn-opt.gone{opacity:.3; pointer-events:none; text-decoration:line-through}
+
+/* ===== 滿版劇情模式(純閱讀,無選項時) ===== */
+.vn-full{position:fixed; inset:0; z-index:40; background:var(--bg); display:flex; flex-direction:column}
+.vn-full-bg{position:absolute; inset:0; z-index:0}
+.vn-full-bg img{width:100%; height:100%; object-fit:cover; filter:saturate(.9) brightness(.7)}
+.vn-full-bg::after{content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(8,13,20,.5) 0%, rgba(8,13,20,.15) 32%, rgba(8,13,20,.4) 58%, rgba(8,13,20,.92) 82%, var(--bg) 100%)}
+.vn-full-top{position:relative; z-index:2; display:flex; justify-content:space-between; padding:14px 16px}
+.vn-full-tag{font-family:Georgia,serif; font-size:11.5px; letter-spacing:.15em; color:var(--gold-lt);
+  background:rgba(8,13,20,.6); padding:5px 12px; border:1px solid var(--gold-dk)}
+.vn-full-back{font-size:12px; color:var(--dim); background:rgba(8,13,20,.6); padding:5px 11px; border:1px solid var(--line); border-radius:4px; cursor:pointer}
+.vn-full-portrait{position:absolute; left:50%; top:50%; transform:translate(-50%,-52%); z-index:1;
+  height:56vh; max-width:88%; object-fit:contain; object-position:center;
+  filter:drop-shadow(0 8px 30px rgba(0,0,0,.7)); animation:vnrise .5s ease}
+.vn-full-box{position:relative; z-index:3; margin-top:auto; padding:20px 20px calc(24px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg, transparent, rgba(8,13,20,.75) 22%, rgba(8,13,20,.92) 100%)}
+.vn-full-speaker{display:inline-block; font-family:"Noto Serif TC",Georgia,serif; font-weight:700; font-size:16px;
+  color:var(--gold-lt); margin-bottom:10px; letter-spacing:.05em; text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.vn-full-speaker::after{content:''; display:block; width:44px; height:2px; background:linear-gradient(90deg,var(--gold),transparent); margin-top:5px}
+.vn-full-text{font-family:"Noto Serif TC","Songti TC",Georgia,serif; font-size:18px; line-height:2.1; letter-spacing:.02em;
+  color:#EDE6D4; text-shadow:0 2px 12px rgba(0,0,0,.9); min-height:88px; animation:beatfade .5s ease}
+.vn-full-text b{color:var(--gold-lt)}
+.vn-full-text .en-quote{display:block; margin:10px 0; padding:10px 14px; font-family:Georgia,serif; font-style:italic;
+  background:rgba(0,0,0,.35); border-left:3px solid var(--brass); color:var(--gold-lt)}
+.vn-tap-cue{display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:12px;
+  font-size:13px; color:var(--gold-lt); font-family:Georgia,serif; letter-spacing:.05em}
+.vn-tap-cue .tri{animation:pulse 1.6s infinite}
+.vn-full-tapzone{position:absolute; inset:0; z-index:2; cursor:pointer}
+
+/* 道具特寫 */
+.item-reveal{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:30px 24px calc(30px + env(safe-area-inset-bottom)); text-align:center;
+  background:radial-gradient(circle at 50% 42%, #1A2A34 0%, var(--bg) 70%)}
+.item-glow{position:absolute; left:50%; top:38%; width:300px; height:300px; transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(200,162,78,.22) 0%, transparent 65%); animation:pulse 3.5s infinite; pointer-events:none}
+.item-img{position:relative; z-index:2; width:min(74vw,300px); aspect-ratio:1; object-fit:cover; border-radius:6px;
+  border:1px solid var(--gold-dk); box-shadow:0 12px 40px rgba(0,0,0,.7), 0 0 30px rgba(200,162,78,.15); animation:itemrise .7s ease}
+.item-fallback{font-size:90px; animation:itemrise .7s ease}
+@keyframes itemrise{from{opacity:0; transform:translateY(20px) scale(.94)}to{opacity:1; transform:none}}
+.item-caption{position:relative; z-index:2; margin-top:22px; max-width:400px; animation:beatfade .8s .2s both}
+.item-got{font-family:Georgia,serif; font-size:11px; letter-spacing:.35em; color:var(--gold)}
+.item-name{font-size:23px; color:var(--gold-lt); margin:8px 0 12px; text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.item-desc{font-family:"Noto Serif TC",Georgia,serif; font-size:15px; line-height:1.9; color:var(--ink)}
+.item-reveal .vn-tap-cue{position:absolute; bottom:28px; right:26px}
+.hint-small{color:var(--dim); font-size:13px}
+
+
+.card{background:linear-gradient(170deg,var(--card2),var(--card) 70%,var(--bg2)); border:1px solid var(--line);
+  border-top:1px solid var(--gold-dk); border-radius:var(--r);
+  box-shadow:var(--shadow); padding:18px; margin-bottom:14px}
+.muted{color:var(--dim); font-size:13.5px}
+.tag{display:inline-block; padding:3px 12px; font-family:Georgia,serif; font-size:12px; font-weight:700;
+  letter-spacing:.08em; background:transparent; color:var(--gold); border:1px solid var(--gold-dk)}
+.tag.amber{background:transparent; color:var(--cls-verb); border-color:#6E3E12}
+.btn{display:flex; width:100%; align-items:center; justify-content:center; gap:8px;
+  padding:14px 18px; font-family:Georgia,"Noto Serif TC",serif; font-size:16px; font-weight:700; letter-spacing:.1em;
+  background:linear-gradient(180deg,#E8CF8C,#C8A24E 50%,#9A7838); color:#241906; border:none;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+  box-shadow:0 4px 16px rgba(200,162,78,.2); transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.blue{background:linear-gradient(180deg,#5C94BA,var(--blue-deep)); color:#EAF2F6;
+  box-shadow:0 4px 16px rgba(74,130,168,.25)}
+.btn.ghost{background:linear-gradient(180deg,var(--card2),var(--card)); color:var(--gold); box-shadow:none;
+  border:1px solid var(--line); clip-path:none}
+.btn.small{width:auto; padding:9px 16px; font-size:14px; clip-path:none; border:1px solid var(--gold-dk)}
+.btn[disabled]{opacity:.4; pointer-events:none}
+.flexrow{display:flex; gap:10px; align-items:center}
+.spacer{flex:1}
+.divider{height:1px; background:var(--line); margin:14px 0}
+.center{text-align:center}
+.field{width:100%; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line);
+  background:var(--bg2); outline:none}
+.field:focus{border-color:var(--amber)}
+a{color:var(--blue)}
+
+/* 標題畫面 */
+/* ===== 圖片整合 ===== */
+.scene-img{width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:14px; display:block;
+  border:1px solid var(--line); box-shadow:0 8px 20px rgba(0,0,0,.45); margin-bottom:12px}
+.scene-img.tall{aspect-ratio:3/4; max-height:300px; margin:0 auto 12px}
+.portrait-img{width:74px; height:74px; object-fit:cover; border-radius:14px; flex:none;
+  border:1px solid var(--gold-dk); box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.portrait-lg{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:16px; max-height:340px;
+  border:1px solid var(--gold-dk); box-shadow:0 8px 22px rgba(0,0,0,.55); margin-bottom:12px; display:block}
+.portrait-talk{width:150px; height:200px; object-fit:cover; border-radius:14px;
+  border:1px solid var(--gold-dk); box-shadow:0 8px 22px rgba(0,0,0,.55); display:inline-block}
+.enemy-img{width:96px; height:96px; object-fit:cover; border-radius:14px; flex:none;
+  border:1px solid var(--line); box-shadow:0 4px 14px rgba(107,154,255,.3)}
+.title-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
+.title-bg-veil{position:absolute; inset:0; z-index:1;
+  background:linear-gradient(180deg, rgba(11,16,24,.35) 0%, rgba(11,16,24,.2) 40%, rgba(11,16,24,.92) 100%)}
+.titlewrap{min-height:88dvh; display:flex; flex-direction:column; justify-content:center; text-align:center}
+.lighthouse{font-size:74px; filter:drop-shadow(0 0 26px rgba(240,164,55,.5)); animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 14px rgba(240,164,55,.35))}50%{filter:drop-shadow(0 0 34px rgba(240,164,55,.7))}}
+.gametitle{font-size:42px; font-weight:900; margin:14px 0 4px; letter-spacing:.14em}
+.subtitle{color:var(--dim); letter-spacing:.32em; font-size:13px}
+
+/* 狀態列 */
+.statusbar{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap}
+.stat-pill{display:flex; align-items:center; gap:5px; background:linear-gradient(180deg,#1C2636,#121A28);
+  border:1px solid var(--gold-dk); border-radius:4px; padding:6px 13px; font-size:13.5px; font-weight:800; color:var(--gold-lt)}
+.hpdots i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-left:3px; background:var(--line)}
+.hpdots i.on{background:var(--cls-verb)}
+.hpdots.san i.on{background:var(--cls-adj)}
+
+/* 調查員 */
+.invcard{display:flex; gap:14px; align-items:center; text-align:left; width:100%;
+  background:var(--card); border:1.5px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:12px}
+.invcard.on{border-color:var(--amber); background:var(--card2)}
+.invcard .emo{font-size:40px}
+.invcard b{font-size:17px}
+.invcard p{margin:2px 0 0; font-size:13px; color:var(--dim); line-height:1.5}
+
+/* 劇情 */
+.story{font-size:16.5px; line-height:2; letter-spacing:.02em}
+.story .en-line{display:block; background:var(--bg2); border-left:3px solid var(--amber);
+  padding:10px 14px; border-radius:0 12px 12px 0; margin:10px 0; font-size:16px}
+.speakbtn{width:34px; height:34px; border-radius:11px; background:var(--blue-soft); color:var(--blue);
+  font-size:15px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex:none}
+
+/* 答題 */
+.clue{position:relative; color:var(--ink-p); border:none; border-left:3px solid var(--brass); border-radius:0 4px 4px 0;
+  padding:13px 16px; font-family:Georgia,serif; font-size:16px; margin:12px 0;
+  background:linear-gradient(150deg,var(--paper-hi),var(--paper) 55%,var(--paper-lo));
+  box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.opt{display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:14px 16px;
+  border-radius:4px; background:linear-gradient(170deg,var(--card2),var(--card)); border:1px solid var(--line);
+  border-left:2px solid var(--gold-dk); margin-bottom:10px; font-size:15.5px; font-weight:600; transition:.15s}
+.opt:active{transform:scale(.99)}
+.opt .mk{flex:none; width:26px; height:26px; background:radial-gradient(circle at 35% 28%,#2E4E5E,#11242E);
+  border:1px solid var(--gold-dk); color:var(--gold-lt);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; font-family:Georgia,serif}
+.opt.correct{border-color:var(--ok); border-left-color:var(--ok); background:var(--blue-soft)}
+.opt.correct .mk{background:var(--ok); color:#fff; clip-path:none; border-radius:4px}
+.opt.wrong{border-color:var(--bad); border-left-color:var(--bad); background:#2A1810}
+.opt.wrong .mk{background:var(--bad); color:#fff; clip-path:none; border-radius:50%}
+.opt.gone{opacity:.28; pointer-events:none; text-decoration:line-through}
+.explain{border-left:3px solid var(--gold); background:var(--amber-soft); border-radius:0 4px 4px 0;
+  padding:12px 14px; font-size:14.5px; margin:8px 0 12px}
+.progress{height:6px; background:var(--bg2); border:1px solid var(--line); overflow:hidden; margin:6px 0 14px}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,var(--brass),var(--gold-lt)); transition:width .3s}
+/* 皮革壓印狀態條(vital) */
+.vitals{display:flex; gap:9px; margin-bottom:16px}
+.vital{flex:1; position:relative; padding:10px 8px 8px; text-align:center; border-radius:3px;
+  background:linear-gradient(180deg,#241A12,#15100B); border:1px solid #3A2B1A;
+  box-shadow:inset 0 1px 0 rgba(200,162,78,.12), inset 0 0 18px rgba(0,0,0,.5)}
+.vital .vl{font-size:10.5px; letter-spacing:.12em; color:var(--gold); font-family:Georgia,serif;
+  display:flex; gap:4px; align-items:center; justify-content:center}
+.vital .pips{display:flex; gap:3px; justify-content:center; margin-top:6px}
+.vital .pips i{width:8px; height:8px; border-radius:50%; background:#3A2B1A; display:inline-block}
+.vital .pips i.hp{background:var(--cls-verb)} .vital .pips i.san{background:var(--cls-adj)}
+.vital .big{font-family:Georgia,serif; font-size:20px; font-weight:800; color:var(--gold-lt); margin-top:1px}
+:root{--txt:#D6CDB8}
+
+/* 手牌 */
+.hand{display:flex; gap:9px; overflow-x:auto; padding:4px 0 8px; margin:4px 0}
+.pcard{flex:none; width:108px; background:linear-gradient(160deg,var(--card2),var(--card));
+  border:1.5px solid var(--line); border-radius:14px; padding:10px 10px 8px; text-align:left}
+.pcard b{font-size:14.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pcard .fx{font-size:11px; color:var(--amber); font-weight:700; margin-top:3px; line-height:1.4}
+.pcard .zh{font-size:11.5px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pcard.dusty{opacity:.45; filter:grayscale(.6)}
+.pcard.used{opacity:.3; pointer-events:none}
+.pcard:active{transform:scale(.96)}
+
+/* 符記 */
+.tokenpop{display:inline-flex; align-items:center; gap:6px; background:var(--card2);
+  border:1px solid var(--amber-deep); border-radius:999px; padding:5px 14px; font-weight:800; color:var(--amber)}
+
+/* 對話 */
+.chat{display:flex; flex-direction:column; gap:10px; margin:10px 0}
+.bub{max-width:84%; padding:11px 15px; border-radius:12px; border:1px solid var(--line)}
+.bub.ai{background:var(--card); border-bottom-left-radius:5px; align-self:flex-start}
+.bub.me{background:var(--blue-soft); border-color:var(--blue-deep); border-bottom-right-radius:5px; align-self:flex-end}
+.bub .hint{margin-top:6px; font-size:12.5px; color:var(--gold); background:var(--amber-soft); padding:5px 9px; border-radius:4px}
+.micbtn{width:80px; height:80px; border-radius:50%; background:linear-gradient(180deg,#5C94BA,var(--blue-deep));
+  color:#EAF2F6; font-size:30px; box-shadow:0 8px 26px rgba(74,130,168,.35);
+  display:flex; align-items:center; justify-content:center; margin:0 auto; transition:transform .12s;
+  border:1px solid var(--gold-dk)}
+.micbtn.rec{background:linear-gradient(180deg,#E8CF8C,var(--amber-deep)); transform:scale(1.12)}
+
+/* 怪物 */
+.enemy{display:flex; align-items:center; gap:14px}
+.enemy .emo{font-size:48px; filter:drop-shadow(0 0 14px rgba(107,154,255,.4))}
+.enemy .bar{height:10px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:6px}
+.enemy .bar i{display:block; height:100%; background:var(--bad); transition:width .3s}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+/* 彈窗 / 載入 */
+.overlay{position:fixed; inset:0; background:rgba(5,9,15,.72); z-index:90; display:none;
+  align-items:flex-end; justify-content:center; backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.sheet{background:var(--card); border-top:1px solid var(--line); width:min(560px,100%);
+  border-radius:24px 24px 0 0; padding:24px 20px max(24px,env(safe-area-inset-bottom));
+  max-height:88dvh; overflow:auto; animation:up .26s ease}
+@keyframes up{from{transform:translateY(40px); opacity:0}to{transform:none; opacity:1}}
+#loading{position:fixed; inset:0; z-index:99; background:rgba(14,21,32,.88); display:none;
+  flex-direction:column; align-items:center; justify-content:center; gap:14px; backdrop-filter:blur(3px)}
+#loading.show{display:flex}
+.lamp{font-size:44px; animation:glow 1.6s ease-in-out infinite}
+#toast{position:fixed; left:50%; transform:translateX(-50%); bottom:34px; z-index:98;
+  background:var(--ink); color:#16202E; padding:11px 20px; border-radius:999px; font-size:14px;
+  font-weight:800; opacity:0; pointer-events:none; transition:opacity .25s; max-width:86%; text-align:center}
+#toast.show{opacity:1}
+.empty{text-align:center; padding:30px 10px; color:var(--dim)}
+.empty .emo{font-size:40px; display:block; margin-bottom:8px}
+.minirow{display:flex; align-items:flex-start; gap:8px; padding:9px 0; border-bottom:1px dashed var(--line)}
+.minirow:last-child{border-bottom:none}
+.backrow{display:flex; margin-bottom:10px}
+.backbtn{font-size:14px; font-weight:800; color:var(--dim); padding:6px 10px 6px 0}
+</style>
+</head>
+<body>
+
+<!-- 標題 -->
+<section class="scr active" id="scr-title">
+  <img class="title-bg" src="img/bg-title.jpg" alt="" onerror="this.style.display='none'">
+  <div class="title-bg-veil"></div>
+  <div class="titlewrap" style="position:relative; z-index:2">
+    <div class="lighthouse">🗼</div>
+    <h1 class="gametitle serif">霧港奇談</h1>
+    <div class="subtitle serif">FOG HARBOR TALES · 1926</div>
+    <p class="muted" style="margin:22px auto 26px; max-width:300px">霧從未散去。失蹤的燈塔守、聽不懂的耳語——<br>唯有讀懂英文的人,能在霧中前行。</p>
+    <button class="btn" onclick="enterGame()">⚓ 進入霧港</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" onclick="openSettings()">⚙️ 設定</button>
+  </div>
+</section>
+
+<!-- 調查員選擇 -->
+<section class="scr" id="scr-char">
+  <h2 class="serif" style="font-size:22px; margin-bottom:6px">選擇你的調查員</h2>
+  <p class="muted" style="margin:0 0 16px">屬性會隨著答題成長。調查=單字 · 意志=文法 · 口才=口說</p>
+  <div id="char-list"></div>
+  <button class="btn" id="char-go" disabled onclick="confirmChar()">開始調查 →</button>
+</section>
+
+<!-- 事務所(主畫面) -->
+<section class="scr" id="scr-hub"></section>
+
+<!-- 冒險進行 -->
+<section class="scr" id="scr-play"></section>
+
+<!-- 牌庫 -->
+<section class="scr" id="scr-deck"></section>
+
+<!-- 俚語手帳 -->
+<section class="scr" id="scr-slang"></section>
+<section class="scr" id="scr-passport"></section>
+
+<!-- API Key -->
+<div class="overlay" id="key-overlay">
+  <div class="sheet">
+    <h3 style="font-size:20px">🔑 點亮燈塔之前…</h3>
+    <p class="muted" style="margin:10px 0 4px">本遊戲由 Google Gemini AI 驅動劇情與出題。金鑰只存在<b>你的手機</b>,不會上傳。</p>
+    <ol style="font-size:14px; color:var(--dim); padding-left:20px; margin:8px 0 14px; line-height:1.9">
+      <li>打開 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>(免費)</li>
+      <li>登入 → 「Create API key」→ 複製</li>
+      <li>貼到下面</li>
+    </ol>
+    <input class="field en" id="key-input" placeholder="貼上 API key(AIza 開頭)" autocomplete="off">
+    <div style="height:12px"></div>
+    <button class="btn" onclick="saveKey()">點亮燈塔 🔦</button>
+    <div class="divider"></div>
+    <button class="btn ghost" onclick="enableTestModeAndPlay()">🧪 先試玩看看(免金鑰)</button>
+    <p class="muted" style="margin-top:8px; font-size:12px">試玩模式用固定範例題目與對話,讓你先體驗流程。正式遊玩(每次題目與劇情都由 AI 生成)請貼上金鑰。</p>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div class="overlay" id="settings-overlay" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="sheet" id="settings-sheet"></div>
+</div>
+
+<div id="loading"><div class="lamp">🏮</div><div class="muted" id="loading-text" style="font-weight:700">霧正在聚集…</div></div>
+<div id="toast"></div>
+
+<script>
+/* ================= 基礎 ================= */
+const DAY = 86400000;
+const SRS = [1,3,7,14];
+const LEVELS = ['國中基礎','國中進階','高中入門'];
+function defaults(){ return {
+  player:null, // {char, stats:{inv,will,talk}, hp,maxhp,san,maxsan, xp}
+  deck:[],     // {word, zh, pos, example_en, example_zh, usage, dusty, restedUntil, srs:{level,next}}
+  nightmares:[], // {q,options,answer,explain,topic,next,fails}
+  slang:[],    // {phrase, zh, example_en, example_zh}
+  prog:{ch:1, enc:0, clues:0, done:false},
+  daily:null,
+  streak:{last:'',count:0},
+  gstats:{correct:0,total:0,purified:0, speakCount:0, topicStats:{}, wordsSeen:0},
+  settings:{level:'國中基礎', textModel:'gemini-2.5-flash'}
+};}
+let DB = defaults();
+try{ const r = localStorage.getItem('fog_data'); if(r) DB = Object.assign(defaults(), JSON.parse(r)); }catch(e){}
+function save(){ localStorage.setItem('fog_data', JSON.stringify(DB)); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function endOfDay(){ const d=new Date(); d.setHours(23,59,59,0); return d.getTime(); }
+function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// 圖片元件:載入失敗自動隱藏,露出底下的 emoji/SVG fallback
+function img(src, cls, alt){ return src?`<img class="${cls}" src="img/${src}" alt="${esc(alt||'')}" loading="lazy" onerror="this.style.display='none'">`:''; }
+function qesc(s){ return esc(s).replace(/'/g,"\\'"); }
+function $(id){ return document.getElementById(id); }
+function rnd(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+let toastTimer;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600); }
+function loading(on,txt){ $('loading-text').textContent=txt||'霧正在聚集…'; $('loading').classList.toggle('show',!!on); }
+async function withLoading(txt,fn){
+  loading(true,txt);
+  try{ return await fn(); }
+  catch(e){ console.error(e);
+    if(String(e.message).includes('NO_KEY')) $('key-overlay').classList.add('show');
+    else if(String(e.message).includes('429')) toast('⚠️ 請求太快了(免費版每分鐘有上限),休息 20 秒再繼續');
+    else if(!navigator.onLine) toast('⚠️ 沒有網路,霧港需要連線才能運作');
+    else toast('⚠️ 霧太濃了(發生錯誤),再試一次');
+    return null;
+  } finally{ loading(false); }
+}
+
+function apiKey(){ return localStorage.getItem('fog_key')||''; }
+function testMode(){ return localStorage.getItem('fog_testmode')==='1'; }
+// 測試模式假資料產生器:依 prompt 內容回傳對應的假回應
+function fakeGemini(prompt, opts={}){
+  const pick=(arr,n)=>arr.slice(0,n);
+  // 單字破譯題
+  if(/單字題/.test(prompt)){
+    const bank=[
+      {clue:"October 14th. A thick haze rolled in this afternoon.",q:'句中的 haze 是什麼詞性與意思?',word:"haze",pos:"n.",options:["名詞:薄霧、霾","動詞:凝視","形容詞:模糊的","副詞:隱約地"],answer:0,explain:"haze 在此是名詞,指薄霧、煙霾。常見搭配 a haze of ...(一片…的朦朧)。動詞 haze 則有「使模糊」之意。",word_zh:"薄霧、霾",example_en:"The city was lost in a haze.",example_zh:"城市籠罩在一片霧霾中。"},
+      {clue:"I dare not extinguish the light again.",q:'extinguish 該用哪個形式填入 "I dare not ___ the light"?',word:"extinguish",pos:"v.",options:["extinguish(原形)","extinguished","extinguishing","extinguishes"],answer:0,explain:"dare not 後接原形動詞,故用 extinguish。extinguish = 熄滅、撲滅,比 put out 正式。",word_zh:"熄滅、撲滅",example_en:"Firefighters extinguished the blaze.",example_zh:"消防員撲滅了大火。"},
+      {clue:"Something peered at me through the fog.",q:'peer 在此的意思與用法?',word:"peer",pos:"v.",options:["凝視、窺看(peer at)","同儕(名詞)","消失","顫抖"],answer:0,explain:"peer 當動詞是「費力地看、凝視」,常搭配介系詞 at/into：peer at something。注意別和名詞 peer(同儕)混淆。",word_zh:"凝視、窺看",example_en:"She peered into the darkness.",example_zh:"她凝視著黑暗深處。"},
+    ];
+    return pick(bank, 3);
+  }
+  // 文法戰鬥題
+  if(/文法選擇題/.test(prompt)){
+    return [
+      {q:"The keeper ___ tirelessly through the fog when the ship vanished.",options:["is peering","was peering","peers","had peered"],answer:1,explain:"描述過去某時正在進行的動作,用過去進行式 was peering。",topic:"時態"},
+      {q:"The letter was hidden ___ the loose floorboard.",options:["on","at","under","of"],answer:2,explain:"「在…底下」用 under。介系詞搭配是常見易錯點。",topic:"介系詞"},
+      {q:"He is ___ honest man, everyone trusts him.",options:["a","an","the","/"],answer:1,explain:"honest 的 h 不發音,字首發母音,故用 an。",topic:"冠詞"},
+      {q:"If I ___ you, I would leave this place.",options:["am","was","were","be"],answer:2,explain:"與現在事實相反的假設,be 動詞一律用 were(假設語氣)。",topic:"假設語氣"},
+    ];
+  }
+  // 每日委託
+  if(/每日委託|今日委託/.test(prompt)){
+    return {story:"清晨,一封沒有署名的信從門縫塞入,紙頁還帶著海水的濕氣。",
+      word:{word:"eerie",zh:"詭異的、令人不安的",pos:"adj.",example_en:"An eerie silence filled the harbor.",example_zh:"一股詭異的寂靜籠罩了港口。",usage:"形容氣氛怪異、令人發毛。近義:creepy, uncanny。"},
+      slang:{phrase:"give someone the creeps",zh:"讓某人發毛",example_en:"This place gives me the creeps.",example_zh:"這地方讓我渾身發毛。"},
+      question:{q:"It was an ___ night, and no one dared to speak.",options:["eerie","cheerful","ordinary","bright"],answer:0,explain:"依情境選 eerie(詭異的),與後半句氣氛呼應。"}};
+  }
+  // NPC 開場 / 對話
+  if(/Open the scene|first line|開場/.test(prompt)){
+    return {reply:"...You're not from the harbor office, are you? Sit. Ask what you came to ask.",hint:"試著用英文問:那天晚上周百川發生了什麼事?"};
+  }
+  if(/Continue as the NPC|繼續對話/.test(prompt)){
+    const replies=[
+      {reply:"He came in that night. Ordered one drink. Kept muttering... 'the light must not sleep.'",hint:"可以追問:他還說了什麼?(What else did he say?)"},
+      {reply:"Then he walked out. Into the fog. I never saw him come back.",hint:"可以問:你有去找他嗎?(Did you look for him?)"},
+      {reply:"Look for him? In that fog? ...No. God forgive me, I didn't. Some nights I still hear him out there.",hint:"可以追問:你聽見什麼?(What do you hear?)"},
+      {reply:"Some things, once they walk into the fog... they don't walk out the same. If they walk out at all.",hint:"你已經問出關鍵了,可以結束交涉"},
+    ];
+    // 依玩家已發話輪數依序回覆(不隨機、不重複),推進對話
+    const turn = (prompt.match(/Detective:/g)||[]).length;
+    const idx = Math.min(turn-1, replies.length-1);
+    return replies[Math.max(0,idx)];
+  }
+  // 口說回饋
+  if(/逐字稿|success|口說回饋/.test(prompt)){
+    return {success:true, info:"Old Joe 透露:周百川失蹤那晚喃喃著「燈不能睡」,然後獨自走進了霧裡。",
+      good:["你主動用完整句子提問,態度誠懇,Joe 卸下了戒心。"],
+      fix:["「What happen that night」→ 應為 What happened that night(happen 要用過去式 happened)。"],
+      better:["想追問細節時,可說 What exactly happened?(到底發生了什麼)語氣更自然。"],
+      slang:{phrase:"call it a night",zh:"今晚到此為止、收工",example_en:"Let's call it a night.",example_zh:"我們今晚就到這吧。"},
+      cheer:"你問對了問題,也贏得了 Joe 的信任。這很重要。"};
+  }
+  // 預設
+  return {};
+}
+async function gemini(prompt, opts={}){
+  // 測試模式:跳過 API,回傳假資料
+  if(testMode()){
+    await new Promise(r=>setTimeout(r, 150)); // 測試模式短延遲
+    return fakeGemini(prompt, opts);
+  }
+  const key=apiKey(); if(!key) throw new Error('NO_KEY');
+  const model=opts.model||DB.settings.textModel;
+  const body={contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{}};
+  if(opts.system) body.systemInstruction={parts:[{text:opts.system}]};
+  if(opts.json!==false) body.generationConfig.responseMimeType='application/json';
+  let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.status===429){
+    // 免費版每分鐘限流:等 5 秒自動重試一次
+    toast('霧太濃了,稍等一下…'); await new Promise(res=>setTimeout(res,5000));
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }
+  if(!r.ok){ const t=await r.text(); throw new Error('API '+r.status+' '+t.slice(0,200)); }
+  const d=await r.json();
+  let text=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  if(opts.json!==false){ text=text.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim(); return JSON.parse(text); }
+  return text;
+}
+
+/* ====== 語音 ====== */
+let voices=[];
+function loadVoices(){ voices=speechSynthesis.getVoices(); }
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function speak(t,rate,opts){
+  if(!('speechSynthesis' in window)) return;
+  opts=opts||{};
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=rate||0.92;
+  let pool=voices.filter(v=>/en[-_]US/i.test(v.lang));
+  if(!pool.length) pool=voices.filter(v=>/^en/i.test(v.lang));
+  if(opts.male){
+    // 優先挑男聲(依常見男聲名稱),挑不到就用第一個並降低音高
+    const male=pool.find(v=>/male|man|david|daniel|fred|alex|arthur|george|james|thomas|aaron|reed/i.test(v.name))
+             || pool.find(v=>!/female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|susan|catherine/i.test(v.name));
+    if(male) u.voice=male;
+    u.pitch=0.7;  // 低沉
+    u.rate=rate||0.82;  // 慢一點,像老人
+  }else{
+    if(pool[0]) u.voice=pool[0];
+  }
+  speechSynthesis.speak(u);
+}
+const SRX = window.SpeechRecognition||window.webkitSpeechRecognition;
+
+/* ====== 畫面切換 ====== */
+function showScr(n){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
+  $('scr-'+n).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ================= 角色 ================= */
+const CHARS=[
+  {id:'rep', emo:'📰', img:'char-rep.jpg', name:'外電記者 林晚晴', desc:'靠翻譯外電維生,調查力出眾。', stats:{inv:3,will:1,talk:2}, hp:5, san:6},
+  {id:'doc', emo:'🩺', img:'char-doc.jpg', name:'港區醫師 沈鶴年', desc:'讀慣原文醫書,意志堅定。', stats:{inv:1,will:3,talk:2}, hp:6, san:5},
+  {id:'stu', emo:'🎓', img:'char-stu.jpg', name:'返鄉學生 阿海', desc:'剛從外地學成歸來,能言善道。', stats:{inv:2,will:1,talk:3}, hp:5, san:5},
+];
+let pickedChar=null;
+function renderCharSelect(){
+  $('char-list').innerHTML = CHARS.map(c=>`
+    <button class="invcard" id="ch-${c.id}" onclick="pickChar('${c.id}')">
+      <span class="emo" style="position:relative">${img(c.img,'portrait-img',c.name)}${c.img?'':c.emo}</span>
+      <span><b>${c.name}</b><p>${c.desc}</p>
+      <p style="color:var(--amber)">🔍 調查 ${c.stats.inv} · 🧠 意志 ${c.stats.will} · 💬 口才 ${c.stats.talk} · ❤️ ${c.hp} · 🌀 ${c.san}</p></span>
+    </button>`).join('');
+  showScr('char');
+}
+function pickChar(id){ pickedChar=id;
+  CHARS.forEach(c=>$('ch-'+c.id).classList.toggle('on', c.id===id));
+  $('char-go').disabled=false;
+}
+function confirmChar(){
+  const c=CHARS.find(x=>x.id===pickedChar);
+  DB.player={char:c.id, stats:{...c.stats}, hp:c.hp, maxhp:c.hp, san:c.san, maxsan:c.san, xp:0};
+  save();
+  showOpeningHook();  // 首次遊玩:先播開場鉤子
+}
+// 開場鉤子:30 秒沉浸式開場,逐句浮現,建立世界觀
+const HOOK_LINES = [
+  {t:'一九二六年。台灣北部,一座港。', s:'serif', d:'字'},
+  {t:'這裡的霧,從來不散。', s:'serif', d:'字'},
+  {t:'老一輩的人壓低聲音說——霧裡,有東西在低語。', s:'serif', d:'字'},
+  {t:'那些說自己「聽懂了」的人,後來,一個也沒再回來。', s:'serif', d:'字'},
+  {t:'鎮上只流傳著一句沒頭沒尾的話:', s:'serif', d:'字'},
+  {t:'「讀懂它,或者,被它讀懂。」', s:'serif big gold', d:'字'},
+  {t:'燈塔的燈,已經七天沒有亮了。', s:'serif', d:'字'},
+  {t:'你提起油燈,走進霧裡。', s:'serif', d:'字'},
+];
+function showOpeningHook(){
+  let i=0;
+  let timer=null;
+  const render=()=>{
+    const shown = HOOK_LINES.slice(0,i+1).map((l,idx)=>{
+      const dim = idx < i ? ' dim' : '';  // 舊行變暗,聚焦最新行
+      return `<p class="hook-line ${l.s}${idx===i?' newline':' shown'}${dim}">${l.t}</p>`;
+    }).join('');
+    const isEnd = i>=HOOK_LINES.length-1;
+    $('scr-play').innerHTML=`
+      <div class="hook-wrap" id="hook-tap">
+        <div class="hook-lines">${shown}</div>
+        ${isEnd?`<button class="btn hook-btn" id="hook-next">展開調查 →</button>`
+               :`<div class="hook-skip" id="hook-skip">輕觸跳過 · 或稍候</div>`}
+      </div>`;
+    showScr('play');
+    if(isEnd){
+      $('hook-next').onclick=()=>{ renderHub(); showScr('hub'); };
+    }else{
+      // 自動推進下一行,也可點擊加速
+      const advance=()=>{ if(timer){clearTimeout(timer);timer=null;} i++; render(); };
+      timer=setTimeout(advance, 2200);  // 每行停留 2.2 秒自動浮現下一行
+      const tap=$('hook-tap'); if(tap) tap.onclick=advance;
+    }
+  };
+  render();
+}
+function charOf(){ return CHARS.find(c=>c.id===DB.player.char); }
+
+/* ================= 戰役內容(第一章骨架) ================= */
+const CH1={
+  title:'第一章 · 消失的燈塔守',
+  intro:`一九二六年,霧港。\n燈塔守<b>周百川</b>已經七天沒有點燈。<br>港務局的人不敢上去——他們說,塔裡有「用外國話低語的東西」。\n今天,港務局長找上了你。`,
+  encounters:[
+    {type:'story', emo:'📜', img:'scene-office.jpg', scene:'港務局 · 局長辦公室', npcImg:'npc-gu.jpg',
+     beats:[
+       {text:'港務局長顧維鈞的辦公室裡,燃著上好的檀香。他年約六十,銀髮梳得一絲不苟,笑容溫文得像一幅畫。'},
+       {text:'「調查員,感謝你願意接下這樁委託。」他親自為你斟了杯茶。「燈塔守周百川,失蹤七天了。塔上的燈,也七天沒有亮。」'},
+       {text:'他停頓了一下,指節輕輕叩著桌面。<br>「港務局最需要的,是找回他留下的那本<b>航海日誌</b>。裡頭記著這片海域的潮汐與航道……攸關進出港的每一條船。」', highlight:true},
+       {text:'「人,當然也要找。」他補上一句,語氣卻淡得幾乎聽不出關切。「但日誌,務必優先。」'},
+     ],
+     choice:{q:'你怎麼回應顧局長?', options:[
+       {label:'「我明白,會以日誌為第一優先。」', hint:'順著顧局長的意思', trust:{gu:1}},
+       {label:'「我會先確認周百川的安危,日誌其次。」', hint:'你隱約覺得他對日誌的執著有點奇怪', trust:{gu:-1,joe:1}},
+     ]},
+     outro:[
+       {text:'顧局長遞給你一把鑰匙——通往港務局檔案室。<br>「祝你順利。記得……日誌。」他的笑容始終沒變。'},
+     ]},
+
+    {type:'story', emo:'🎣', img:'scene-dock.jpg', scene:'霧港碼頭', npcImg:'npc-cai.jpg',
+     beats:[
+       {text:'前往檔案室的路上,你經過碼頭。一個滿臉風霜的老漁夫正蹲在船邊補網,嘴裡念念有詞。'},
+       {text:'「後生仔,你也是來查燈塔的?」他頭也不抬。「我跟你講,那燈塔啊,邪門。」'},
+       {text:'「周仔失蹤前那幾晚,我半夜出海……」他忽然壓低聲音,「聽見海底下有聲音。像是……<b>有人在唱歌,很多人,一起唱</b>。唱的還不是咱們的話。」', highlight:true},
+       {text:'他打了個哆嗦,隨即又大笑:「哎呀我喝多了啦!你別當真!」<br>臨走,他嘟囔了一句:「……我那張網,也是被霧裡的東西偷走的。」'},
+     ]},
+
+    {type:'investigate', emo:'🗂️', img:'scene-archive.jpg', scene:'港務局舊檔案室', n:3, theme:'燈塔守周百川的航海日誌:潮汐、海象、他開始聽見的低語',
+     beats:[
+       {text:'檔案室的門在身後闔上,隔絕了外頭的潮聲。油燈點起,塵埃在光裡浮游。'},
+       {text:'你翻找著周百川的紀錄。大部分是枯燥的值班登記,但越往後,字跡越潦草——'},
+       {text:'桌上,攤著他的<b>航海日誌</b>。最後幾頁,海水暈開了墨跡,有些字句已難以辨認。'},
+       {item:{name:'周百川的航海日誌', img:'item-journal.jpg'}, text:'一本磨損的皮革日誌,書頁泛黃。字跡從工整漸漸變得潦草,一隻飛蛾停在最後一頁上,一動也不動。你湊近油燈,試著讀懂那些暈開的字。'},
+     ],
+     outro:[
+       {text:'讀著這些字句,你的背脊竄起一股寒意。日誌的最後幾頁,周百川反覆寫著同一件事——<br>「<b>霧裡有聲音。它在學我說話。</b>」', highlight:true},
+       {text:'翻到最後一頁,只有短短一行,墨色很新:<br>「今夜它學會了我女兒的名字。」'},
+       {text:'——女兒?周百川有女兒嗎?委託書上沒提過。你把這頁摺角,收進外套。'},
+     ]},
+
+    {type:'story', emo:'⛪', img:'scene-chapel.jpg', scene:'霧港街角 · 小教堂', npcImg:'npc-nun.jpg',
+     beats:[
+       {text:'離開檔案室,你在街角撞見一座小教堂。一位修女正在門口點蠟燭,燭火在霧裡搖曳。'},
+       {text:'「你也在找那些失蹤的人嗎?」她輕聲說,沒有回頭。「我為他們每個人點一盞燭。可是……燭火總在半夜熄滅。」'},
+       {text:'「神父說,是海風。」她終於轉過身,眼神疲憊卻平靜。「但我知道,是霧。<b>霧不喜歡光。</b>就像它不喜歡我們禱告時說的話。」', highlight:true},
+       {text:'她遞給你一小截蠟燭。「帶著吧。在這座港,光……比你想的還重要。」<br>(你獲得了一截「祝福的蠟燭」)'},
+     ]},
+
+    {type:'combat', emo:'🕯️', img:'scene-alley.jpg', scene:'霧巷', enemy:{name:'低語殘片', emo:'🌀', hp:2}, n:2,
+     beats:[
+       {text:'穿過一條窄巷時,霧裡浮出幾個扭曲的音節,像破碎的耳語纏上你的腳踝。'},
+       {text:'不是完整的霧影,只是一些<b>迷途的低語殘片</b>——但若不驅散,它們會把你引向霧的更深處。', highlight:true},
+       {text:'你想起修女的話:霧不喜歡光。你舉起蠟燭,用正確的英文,把它們一個一個念散。', lead:true},
+     ],
+     outro:[
+       {text:'殘片消散,巷子重新安靜下來。蠟燭的光似乎比剛才亮了一些。'},
+       {text:'你注意到巷底的牆上,有人用炭筆畫著和報紙背面一樣的<b>螺旋記號</b>——旁邊還有一行小字:「他們在燈塔下聚會。」', highlight:true},
+     ]},
+
+    {type:'story', emo:'📰', img:'scene-street.jpg', scene:'霧港街道', npcImg:'npc-wang.jpg',
+     beats:[
+       {text:'街角,一個瘦小的報童揮舞著報紙,扯著嗓子喊。<br>「賣報喔——!港務局懸賞尋找燈塔守——!這禮拜第三個人失蹤啦——!」'},
+       {text:'你停下腳步。第三個?'},
+       {text:'「是啊先生,」阿旺眨眨眼,「先是漁民阿川嬸,再來是雜貨店老李,現在連燈塔守都不見了。大人們都說是霧……可我昨天看到——」'},
+       {text:'他忽然噤聲,警覺地看了看四周,把報紙塞給你就跑開了。<br>報紙背面,用鉛筆潦草畫著一個<b>扭曲的螺旋記號</b>。', highlight:true},
+     ]},
+
+    {type:'combat', emo:'👤', img:'scene-dock.jpg', scene:'霧中碼頭', enemy:{name:'霧影', emo:'🌫️', hp:3}, n:3,
+     beats:[
+       {text:'離開街道,霧毫無預兆地濃了。三步之外,什麼都看不清。'},
+       {text:'前方的霧裡,站著一個輪廓——不像人,太過模糊、太過扭曲。它開口了,是英文,破碎得像從很遠的海底傳來:<br>"...you... read... the words...?"', highlight:true},
+       {text:'你想起日誌裡的警告:聽懂霧的低語,就會被帶走。但你也明白——<b>用正確的話語回應它,就能驅散它。</b>答對文法,你的話語就是火光。', lead:true},
+     ],
+     outro:[
+       {text:'最後一個音節出口,霧影像被風吹散的煙,潰散了。'},
+       {text:'消失前,它留下一句話,清晰得可怕:<br>"He did not vanish. He learned."<br>(他沒有消失。他學會了。)', highlight:true},
+       {text:'——他?是說周百川嗎?學會了什麼?<br>你想起日誌裡「霧在學我說話」。一個念頭浮現:周百川或許不是死了,而是……<b>學會了霧的語言。</b>'},
+       {text:'答案,或許在他最後出現的地方。據說他失蹤前夜,去了燈塔下那間叫「半錨」的酒館。<br>明天,你該去會會那個<b>只說英文的酒保</b>了。'},
+     ]},
+
+    {type:'talk', emo:'🍺', img:'scene-tavern.jpg', npcImg:'npc-joe.jpg', scene:'燈塔下的酒館「半錨」', npc:'酒保 Old Joe(只說英文的怪人)', mission:'問出周百川失蹤那晚的去向與異狀',
+     beats:[
+       {text:'「半錨」是燈塔下唯一還亮著燈的地方。你推門進去,潮濕的暖意撲面而來。'},
+       {text:'店裡沒有客人,只有一個老酒保在擦著玻璃杯。他抬眼看你,眼神裡有種說不出的疲憊。'},
+       {text:'據說周百川失蹤前夜,在這裡喝了最後一杯。<br>但這位 Old Joe 有個怪癖——<b>他只說英文,一句中文都不說。</b>', highlight:true},
+       {text:'你得用英文,問出那晚發生的事。深呼吸,開口吧。', lead:true},
+     ]},
+
+    {type:'combat', emo:'🎣', img:'scene-dock.jpg', scene:'深夜碼頭 · 財叔的呼救', enemy:{name:'纏網之霧', emo:'🕸️', hp:3}, n:3,
+     beats:[
+       {text:'離開酒館,你聽見碼頭傳來財叔的驚呼。你趕過去——他被困在自己的漁網裡,而網,竟纏著<b>會動的霧</b>。', highlight:true},
+       {text:'「後生仔!」他掙扎著喊,「我那張失蹤的網……它自己回來了!還帶著這些東西!」'},
+       {text:'霧在網間低語,想把財叔一起拖進海裡。你舉起蠟燭——這一次,你要用英文為別人驅散霧。', lead:true},
+     ],
+     outro:[
+       {text:'霧散了,財叔癱坐在地,大口喘氣。那張失而復得的網上,還沾著幾縷不肯散去的霧氣。'},
+       {text:'「謝謝你,後生仔……」他忽然壓低聲音,「我騙你的。那晚,我不是喝醉。我真的看到周仔走進霧裡——<b>他還笑著,對我揮手。像是……終於解脫了。</b>」', highlight:true},
+       {text:'財叔往你手裡塞了個東西:一條褪色的<b>紅髮帶</b>。「這是那晚周仔掉的。我一直不敢還……你替我保管吧。」'},
+       {item:{name:'褪色的紅髮帶', img:'item-ribbon.jpg'}, text:'一條磨損褪色的紅髮帶,邊緣已經起毛。你不知道它屬於誰,只覺得握著它,心口沉沉的。<br><span class=hint-small>(某天,它會揭開一個心碎的真相)</span>'},
+     ]},
+
+    {type:'investigate', emo:'🗼', img:'scene-lighthouse.jpg', scene:'燈塔內部', n:3, theme:'牆上的英文警語:警告、不要聽、霧裡的東西',
+     beats:[
+       {text:'循著 Old Joe 的暗示,你來到燈塔。鐵門虛掩著,你側身進去,一股鐵鏽與海鹽的味道。'},
+       {text:'旋梯盤旋而上,消失在黑暗裡。你舉起油燈——牆上,有人用炭筆寫滿了<b>英文警語</b>。', highlight:true},
+       {text:'越往上,字跡越潦草,像是寫的人越來越慌亂。你必須讀懂它們,才知道這裡發生過什麼。', lead:true},
+     ],
+     outro:[
+       {text:'讀著讀著,你的血液冷了下來。這些警語裡,反覆出現同一句話——<br>"the light must not sleep"(燈不能睡)。', highlight:true},
+       {text:'那正是……不,你甩甩頭。而牆角一行小字的署名,只有一個字母:<b>「J.」</b><br>周百川的「百」?還是……別的名字?你握緊油燈,走向塔頂。'},
+     ]},
+  ],
+  boss:{name:'霧之低語者', emo:'🐙', img:'boss-whisperer.jpg', hp:4, n:4,
+     beats:[
+       {text:'你爬上最後一級階梯,推開燈室的門。'},
+       {text:'巨大的燈鏡靜靜地立在中央,早已熄滅。而玻璃之外——<b>霧,凝成了形。</b>', highlight:true},
+       {text:'它沒有臉,卻彷彿有千百張嘴。它以無數種聲音同時低語,每一種你都似曾相識。'},
+       {text:'你終於明白該怎麼做了。<br><b>你聽懂的每一句,說對的每一個字,都是刺向它的光。</b>', lead:true},
+     ]},
+  cluesForTrue:7,
+};
+const ENC_TOTAL = CH1.encounters.length+1;
+
+/* ================= 事務所(Hub) ================= */
+function updateStreak(){
+  const t=todayStr(), s=DB.streak;
+  if(s.last===t) return;
+  const y=new Date(Date.now()-DAY);
+  const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  s.count=(s.last===ys)?s.count+1:1; s.last=t; save();
+}
+function dueCards(){ const n=Date.now(); return DB.deck.filter(c=>c.srs.next<=n); }
+function dueNightmares(){ const n=Date.now(); return DB.nightmares.filter(x=>x.next<=n); }
+function statusBar(){
+  const p=DB.player;
+  const dots=(cur,max,cls)=>`<span class="hpdots ${cls}">`+Array.from({length:max},(_,i)=>`<i class="${i<cur?'on':''}"></i>`).join('')+`</span>`;
+  return `<div class="statusbar">
+    <span class="stat-pill">❤️ ${dots(p.hp,p.maxhp,'')}</span>
+    <span class="stat-pill">🌀 ${dots(p.san,p.maxsan,'san')}</span>
+    <span class="stat-pill">🔍${p.stats.inv} 🧠${p.stats.will} 💬${p.stats.talk}</span>
+  </div>`;
+}
+function renderHub(){
+  const p=DB.player, c=charOf();
+  const due=dueCards().length, nm=dueNightmares().length;
+  const pr=DB.prog;
+  const encName = pr.done?'已完結':(pr.enc<CH1.encounters.length?CH1.encounters[pr.enc].scene:'塔頂 · 最終對決');
+  $('scr-hub').innerHTML=`
+    <div class="flexrow" style="margin-bottom:12px">
+      <span style="font-size:30px">${c.emo}</span>
+      <div><b>${c.name}</b><div class="muted">🔥 連續調查 ${DB.streak.count} 天 · 經驗 ${p.xp}</div></div>
+      <span class="spacer"></span>
+      <button class="btn small ghost" onclick="openSettings()">⚙️</button>
+    </div>
+    ${statusBar()}
+    ${nm?`<div class="card" style="border-color:var(--bad)">
+      <div class="flexrow"><span style="font-size:26px">😱</span>
+      <div style="flex:1"><b>夢魘糾纏中(${nm})</b><div class="muted">過去答錯的題目在霧裡等你。淨化它們!</div></div>
+      <button class="btn small" onclick="startNightmares()">面對</button></div></div>`:''}
+    <div class="card">
+      <span class="tag amber">${CH1.title}</span>
+      <h3 class="serif" style="margin:8px 0 2px">${pr.done?'霧,暫時散了。':'下一站:'+encName}</h3>
+      <div class="muted">線索 🔎 ${pr.clues} · 進度 ${Math.min(pr.enc,ENC_TOTAL)} / ${ENC_TOTAL}</div>
+      <div class="progress"><i style="width:${Math.min(pr.enc/ENC_TOTAL*100,100)}%"></i></div>
+      ${pr.done
+        ? `<p class="muted">霧,只是暫時退去。海的更深處,似乎還有什麼在等著被聽見。<br>先磨利你的英文吧——你會需要的。</p>
+           <button class="btn ghost" onclick="if(confirm('重新調查第一章?(牌庫與夢魘保留)')){DB.prog={ch:1,enc:0,clues:0,done:false};save();renderHub();}">🔁 重新調查第一章</button>`
+        : `<button class="btn" onclick="playNext()">${pr.enc===0?'⚓ 展開調查':'🕯 繼續調查'}</button>`}
+    </div>
+    <div class="card" id="daily-card">${dailyCardHTML()}</div>
+    <div class="flexrow">
+      <button class="btn blue" onclick="renderDeck()">🃏 牌庫(${DB.deck.length})${due?` · ${due} 待儀式`:''}</button>
+      <button class="btn ghost" onclick="renderSlang()">📓 俚語手帳(${DB.slang.length})</button>
+    </div>
+    <button class="btn ghost" style="margin-top:10px" onclick="renderPassport()">📖 我的學習護照</button>`;
+  showScr('hub');
+}
+
+/* ================= 每日委託 ================= */
+function dailyCardHTML(){
+  const d=DB.daily;
+  if(d && d.date===todayStr()){
+    if(d.claimed) return `<b>📮 每日委託</b><p class="muted" style="margin:6px 0 0">今日委託已完成 ✓ 明天霧裡見。</p>`;
+    return `<b>📮 每日委託(已生成)</b><p class="muted" style="margin:6px 0 0">${esc(d.pack.story).slice(0,40)}…</p>
+      <div style="height:10px"></div><button class="btn small" onclick="openDaily()">接案 →</button>`;
+  }
+  return `<b>📮 每日委託</b><p class="muted" style="margin:6px 0 10px">每天一樁小事件:新單字 + 俚語 + 一道謎題。</p>
+    <button class="btn small" onclick="genDaily()">查看今日委託 ✨</button>`;
+}
+async function genDaily(){
+  const known=DB.deck.slice(-30).map(c=>c.word).join(', ')||'(無)';
+  const pack=await withLoading('郵差正穿過霧…',()=>gemini(
+`你是1920年代台灣霧港背景的偵探遊戲編劇兼英文老師。學生程度:${DB.settings.level}。已學單字:${known}。
+生成今日委託 JSON(說明用繁體中文台灣用語):
+{"story":"霧港小事件敘述,偵探詭異氛圍,60字內,繁中",
+"word":{"word":"程度適合的實用新單字(避開已學)","zh":"中文意思","pos":"n.|v.|adj.|adv.","example_en":"例句","example_zh":"翻譯","usage":"用法與常見搭配40字內"},
+"slang":{"phrase":"一句道地英文俚語或口語表達","zh":"意思","example_en":"例句","example_zh":"翻譯"},
+"question":{"q":"與故事相關的英文文法題(克漏字用____)","options":["4個英文選項"],"answer":0,"explain":"繁中詳解80字內"}}`));
+  if(!pack) return;
+  DB.daily={date:todayStr(), pack, claimed:false}; save();
+  $('daily-card').innerHTML=dailyCardHTML();
+  openDaily();
+}
+function openDaily(){
+  const d=DB.daily; if(!d) return;
+  const p=d.pack;
+  $('scr-play').innerHTML=`
+    <div class="backrow"><button class="backbtn" onclick="renderHub()">← 回事務所</button></div>
+    <div class="card"><span class="tag amber">📮 每日委託 · ${esc(d.date)}</span>
+      <p class="story" style="margin:10px 0 0">${esc(p.story)}</p></div>
+    <div class="card"><b>📦 委託報酬:新單字卡</b>
+      <div class="minirow" style="margin-top:8px"><b class="en" style="font-size:18px">${esc(p.word.word)}</b>
+        <span class="tag amber" style="border-width:1.5px">${esc(p.word.pos||'')}</span><span class="muted">${esc(p.word.zh)}</span>
+        <button class="speakbtn" style="margin-left:auto" onclick="speak('${qesc(p.word.word)}')">🔊</button></div>
+      <div class="clue en">${esc(p.word.example_en)} <button class="speakbtn" onclick="speak('${qesc(p.word.example_en)}')">🔊</button>
+        <div class="muted">${esc(p.word.example_zh)}</div></div>
+      <div class="muted">💡 ${esc(p.word.usage)}</div></div>
+    <div class="card"><b>🗣 街頭俚語</b>
+      <div class="minirow" style="margin-top:8px"><b class="en">${esc(p.slang.phrase)}</b>
+        <span class="muted">${esc(p.slang.zh)}</span>
+        <button class="speakbtn" style="margin-left:auto" onclick="speak('${qesc(p.slang.phrase)}')">🔊</button></div>
+      <div class="muted en">${esc(p.slang.example_en)}</div><div class="muted">${esc(p.slang.example_zh)}</div></div>
+    <div class="card"><b>🧩 委託謎題</b><div id="daily-q" style="margin-top:10px"></div></div>`;
+  showScr('play');
+  renderQuestion($('daily-q'), p.question, {kind:'daily', onDone:(ok)=>{
+    addCard(p.word);
+    if(!DB.slang.find(s=>s.phrase===p.slang.phrase)) DB.slang.push(p.slang);
+    DB.daily.claimed=true; gainXP(ok?'will':null, ok?2:1); save();
+    $('daily-q').insertAdjacentHTML('beforeend',
+      `<div class="tokenpop" style="margin-top:6px">獲得單字卡 + 俚語 ✓</div>
+       <div style="height:12px"></div><button class="btn" onclick="renderHub()">收工,回事務所</button>`);
+  }});
+}
+
+/* ================= 卡牌 ================= */
+function cardEffect(pos){
+  if(/v/.test(pos||'')) return {key:'verb', label:'⚡ 行動:答對時額外 +1 線索/傷害'};
+  if(/adj|adv/.test(pos||'')) return {key:'shield', label:'🛡 增益:下次答錯免受傷'};
+  return {key:'item', label:'🔦 道具:刪去一個錯誤選項'};
+}
+function addCard(w){
+  if(DB.deck.find(c=>c.word.toLowerCase()===w.word.toLowerCase())) return false;
+  DB.deck.push({word:w.word, zh:w.zh, pos:w.pos||'n.', example_en:w.example_en||'', example_zh:w.example_zh||'',
+    usage:w.usage||'', dusty:false, restedUntil:0, srs:{level:0, next:Date.now()+SRS[0]*DAY}});
+  save(); return true;
+}
+function refreshDust(){ const n=Date.now();
+  DB.deck.forEach(c=>{ if(c.srs.next<=n-2*DAY) c.dusty=true; }); save();
+}
+function renderDeck(){
+  refreshDust();
+  const due=dueCards();
+  $('scr-deck').innerHTML=`
+    <div class="backrow"><button class="backbtn" onclick="renderHub()">← 回事務所</button></div>
+    <h2 class="serif" style="font-size:22px">🃏 我的牌庫</h2>
+    <p class="muted" style="margin:4px 0 14px">每張卡都是你學會的單字。到期不複習會「蒙塵」失效——用記憶儀式擦亮它。</p>
+    ${due.length?`<button class="btn" style="margin-bottom:14px" onclick="startRitual()">🕯 記憶儀式(${due.length} 張到期)</button>`:''}
+    ${DB.deck.length?`<div class="card">${[...DB.deck].sort((a,b)=>a.srs.next-b.srs.next).map(c=>{
+      const fx=cardEffect(c.pos);
+      return `<div class="minirow"><b class="en">${esc(c.word)}</b><span class="tag">${esc(c.pos)}</span>
+        <span class="muted">${esc(c.zh)}</span><span class="spacer"></span>
+        ${c.dusty?'<span class="tag" style="background:#2A2A2A;color:#888">蒙塵</span>':`<span class="muted" style="font-size:11.5px">${fx.label.split(':')[0]}</span>`}
+        <button class="speakbtn" onclick="speak('${qesc(c.word)}')">🔊</button></div>`;}).join('')}</div>`
+    :`<div class="empty"><span class="emo">🌫</span>牌庫還是空的。<br>去冒險中破譯單字,它們會化為你的卡牌。</div>`}`;
+  showScr('deck');
+}
+/* 記憶儀式 = SRS 複習 */
+let ritualQ=[];
+function startRitual(){ ritualQ=dueCards(); if(!ritualQ.length) return toast('沒有到期的卡');
+  nextRitual(); }
+function nextRitual(){
+  if(!ritualQ.length){
+    $('scr-deck').innerHTML=`<div class="card center"><div style="font-size:44px">🕯</div>
+      <h3 class="serif">儀式完成</h3><p class="muted">所有卡牌重新泛起微光。</p>
+      <button class="btn" style="margin-top:10px" onclick="renderDeck()">回牌庫</button></div>`;
+    return;
+  }
+  const c=ritualQ[0];
+  $('scr-deck').innerHTML=`
+    <div class="muted center" style="margin:10px 0">記憶儀式 · 剩 ${ritualQ.length} 張</div>
+    <div class="card center">
+      <div class="en" style="font-size:32px;font-weight:800">${esc(c.word)}</div>
+      <button class="speakbtn" style="margin:8px auto" onclick="speak('${qesc(c.word)}')">🔊</button>
+      <div id="rt-ans" style="display:none;margin:6px 0"><span class="tag" style="font-size:15px">${esc(c.zh)}</span>
+        ${c.example_en?`<div class="clue en" style="text-align:left">${esc(c.example_en)}<div class="muted">${esc(c.example_zh)}</div></div>`:''}</div>
+      <div id="rt-btns" style="margin-top:12px">
+        <button class="btn ghost" onclick="$('rt-ans').style.display='';$('rt-btns').innerHTML='<div class=flexrow><button class=\\'btn ghost\\' style=\\'color:var(--bad)\\' onclick=gradeRitual(false)>✗ 忘了</button><button class=\\'btn blue\\' onclick=gradeRitual(true)>✓ 記得</button></div>'">顯示答案</button>
+      </div></div>`;
+  showScr('deck');
+}
+function gradeRitual(ok){
+  const c=ritualQ.shift();
+  c.srs.level = ok? Math.min(c.srs.level+1,SRS.length-1) : 0;
+  c.srs.next = Date.now()+SRS[c.srs.level]*DAY;
+  c.dusty=false; save(); nextRitual();
+}
+
+/* ================= 答題引擎(共用) ================= */
+let pending={remove:false, bonus:false, shield:false};
+function handHTML(){
+  const n=Date.now();
+  const avail=DB.deck.filter(c=>!c.dusty && c.restedUntil<n);
+  if(!avail.length) return '';
+  const hand=avail.sort(()=>Math.random()-.5).slice(0,3);
+  return `<div class="muted" style="margin-top:8px">🃏 打出一張手牌助你一臂之力(每張每日一次):</div>
+    <div class="hand">${hand.map(c=>{const fx=cardEffect(c.pos);
+      return `<button class="pcard" id="hc-${esc(c.word)}" onclick="playCard('${qesc(c.word)}')">
+        <b class="en">${esc(c.word)}</b><span class="zh">${esc(c.zh)}</span><span class="fx">${fx.label}</span></button>`;}).join('')}</div>`;
+}
+function playCard(word){
+  const c=DB.deck.find(x=>x.word===word); if(!c) return;
+  const fx=cardEffect(c.pos);
+  c.restedUntil=endOfDay(); save();
+  const el=document.getElementById('hc-'+word); if(el) el.classList.add('used');
+  if(fx.key==='item'){
+    const wrongs=[...document.querySelectorAll('.opt:not(.gone)')].filter(b=>b.dataset.ok!=='1');
+    if(wrongs.length>1) rnd(wrongs).classList.add('gone');
+    toast(`🔦 ${word}:排除了一個錯誤選項`);
+  }else if(fx.key==='verb'){ pending.bonus=true; toast(`⚡ ${word}:答對將獲得額外獎勵`); }
+  else { pending.shield=true; toast(`🛡 ${word}:下次答錯不會受傷`); }
+}
+const CHAOS=[{t:'+1',v:1},{t:'+1',v:1},{t:'0',v:0},{t:'+2',v:2},{t:'★ 古印',v:1,star:true}];
+function renderQuestion(container, q, opts){
+  pending={remove:false,bonus:false,shield:false};
+  // 防呆:資料格式不完整時給安全預設,避免整個當掉
+  if(!q || !Array.isArray(q.options) || q.options.length<2){
+    container.innerHTML=`<div class="card"><p class="story">⚠️ 這題載入時出了點狀況,已為你跳過。</p></div>`;
+    if(opts&&opts.onDone){ setTimeout(()=>opts.onDone(true),300); }
+    return;
+  }
+  q.answer = Number(q.answer); // 正規化:防止 AI 回傳字串型別的索引
+  if(!Number.isInteger(q.answer) || q.answer<0 || q.answer>=(q.options||[]).length) q.answer=0;
+  container.innerHTML=`
+    ${q.clue?`<div class="clue en">${esc(q.clue)} <button class="speakbtn" onclick="speak('${qesc(q.clue)}')">🔊</button></div>`:''}
+    <div style="font-weight:700; font-size:16.5px" class="${q.clue?'':'en'}">${esc(q.q)}</div>
+    <div id="q-opts" style="margin-top:12px">${q.options.map((o,i)=>`
+      <button class="opt" data-ok="${i===q.answer?1:0}" onclick="judge(this,${i})">
+        <span class="mk">${'ABCD'[i]}</span><span class="${/[a-zA-Z]/.test(o)?'en':''}">${esc(o)}</span></button>`).join('')}</div>
+    ${opts.kind==='nightmare'?'':handHTML()}
+    <div id="q-after"></div>`;
+  container._q=q; container._opts=opts;
+  window._qc=container;
+}
+function judge(btn,pick){
+  const c=window._qc, q=c._q, o=c._opts;
+  if(o._answered) return;  // 防連點:同一題只結算一次
+  o._answered=true;
+  const ok = pick===q.answer;
+  DB.gstats.total++; if(ok) DB.gstats.correct++;
+  // 記錄文法主題分布(學習護照用)
+  if(o.topic){ const ts=DB.gstats.topicStats; if(!ts[o.topic]) ts[o.topic]={c:0,t:0}; ts[o.topic].t++; if(ok) ts[o.topic].c++; }
+  document.querySelectorAll('#q-opts .opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(b.dataset.ok==='1'){ b.classList.add('correct'); b.querySelector('.mk').textContent='✓'; }
+    if(i===pick&&!ok){ b.classList.add('wrong'); b.querySelector('.mk').textContent='✗'; }
+  });
+  let extra='';
+  if(ok && o.kind!=='nightmare' && o.kind!=='daily'){
+    clearWrongStreak();  // 答對清除連錯,重置緩衝
+    const tk=rnd(CHAOS);
+    let gain=1+tk.v+(pending.bonus?1:0);
+    extra=`<div class="tokenpop">混沌符記:${tk.t} → 獲得 ${gain} 線索${tk.star?' · 古印共鳴!':''}</div>`;
+    o._gain=gain;
+  }
+  if(!ok && o.kind!=='daily'){
+    if(pending.shield){ extra=`<div class="tokenpop">🛡 護盾擋下了傷害</div>`; }
+    else o._hurt=true;
+    if(o.kind!=='nightmare'){ addNightmare(q, o.topic||''); o._toNightmare=true; }
+  }
+  save();
+  $('q-after').innerHTML=`
+    <div class="explain"><b>${ok?'✓ 答對了!':'✗ 沒關係,這就是學習——看懂這個觀念:'}</b><br>${esc(q.explain)}
+    ${o._toNightmare?'<br><span style="color:var(--gold);font-size:12.5px">🌫 霧更濃了一些。這題已收入夢魘,之後會再遇到它,答對即可淨化。</span>':''}</div>
+    ${extra}<div style="height:12px"></div>
+    <button class="btn" id="q-next">繼續 →</button>`;
+  $('q-next').onclick=function(){
+    this.disabled=true; this.onclick=null;  // 防連點:點一次即失效
+    o.onDone(ok);
+  };
+}
+function addNightmare(q, topic){
+  DB.nightmares.push({q:q.q, clue:q.clue||'', options:q.options, answer:q.answer, explain:q.explain,
+    topic, next:Date.now()+SRS[0]*DAY, fails:0});
+  save();
+}
+function gainXP(stat, n){
+  const p=DB.player; const before=p.xp; p.xp+=n||1;
+  // 每跨越一個 8 的倍數就提升一次屬性(用區間判斷,避免 +2 跳過門檻)
+  if(stat && Math.floor(p.xp/8) > Math.floor(before/8)){
+    const key = stat==='inv'?'inv' : stat==='talk'?'talk' : 'will';
+    p.stats[key]++; toast('📈 '+(key==='inv'?'調查':key==='talk'?'口才':'意志')+'提升!');
+  }
+  save();
+}
+function hurt(kind){
+  const p=DB.player;
+  // 弱化懲罰:答錯以「霧更濃」的氛圍呈現為主,不直接重罰。
+  // 只有連續答錯(streak)累積才輕微影響狀態,且永遠留餘裕。
+  DB._wrongStreak = (DB._wrongStreak||0) + 1;
+  if(DB._wrongStreak >= 2){  // 連錯 2 題才扣 1 點,單題答錯不扣
+    if(kind==='hp') p.hp=Math.max(1,p.hp-1); else p.san=Math.max(1,p.san-1); // 永遠保留至少 1
+    DB._wrongStreak = 0;
+  }
+  save();
+}
+function clearWrongStreak(){ DB._wrongStreak = 0; save(); }
+
+/* ================= 冒險流程 ================= */
+function playNext(){
+  const nm=dueNightmares();
+  if(nm.length){ startNightmares(true); return; }
+  const pr=DB.prog;
+  if(pr.enc < CH1.encounters.length){
+    if(pr.enc===0 && pr.clues===0) return showIntro();
+    runEncounter(CH1.encounters[pr.enc]);
+  } else if(!pr.done){ runBoss(); }
+}
+function showIntro(){
+  $('scr-play').innerHTML=`
+    <div class="backrow"><button class="backbtn" onclick="renderHub()">← 事務所</button></div>
+    <span class="tag amber">${CH1.title}</span>
+    ${img('bg-title.jpg','scene-img','霧港')}
+    <div class="card"><p class="story">${CH1.intro.replace(/\n/g,'<br><br>')}</p></div>
+    <button class="btn" onclick="runEncounter(CH1.encounters[0])">提起油燈,出發 🏮</button>`;
+  showScr('play');
+}
+function encHeader(e){
+  const isTall = e.img==='scene-lighthouse.jpg';
+  return `<div class="backrow"><button class="backbtn" onclick="renderHub()">← 撤回事務所(進度保留)</button></div>
+    ${statusBar()}
+    <span class="tag amber">${e.emo||'🏮'} ${esc(e.scene||e.name)}</span>
+    ${img(e.img, 'scene-img'+(isTall?' tall':''), e.scene)}`;
+}
+
+/* ---- 劇情節點播放器 ---- */
+function playBeats(e, beats, onEnd){
+  let i=0;
+  const step=()=>{
+    if(i>=beats.length) return onEnd();
+    const b=beats[i];
+    const isLast = i===beats.length-1;
+    const speaker = b.who || e.npc || (e.scene||'');
+    if(b.item){
+      // 道具特寫版面
+      $('scr-play').innerHTML=`
+        <div class="vn-full" id="beat-tap">
+          <div class="item-reveal">
+            <div class="item-glow"></div>
+            ${b.item.img?`<img class="item-img" src="img/${b.item.img}" alt="${esc(b.item.name)}" onerror="this.outerHTML='<div class=\\'item-fallback\\'>◈</div>'">`:`<div class="item-fallback">◈</div>`}
+            <div class="item-caption">
+              <span class="item-got">◈ 獲得道具 ◈</span>
+              <h3 class="item-name serif">${esc(b.item.name)}</h3>
+              <p class="item-desc">${vnFormat(b.text)}</p>
+            </div>
+            <div class="vn-tap-cue">${isLast?'收下':'輕觸繼續'} <span class="tri">▼</span></div>
+          </div>
+        </div>`;
+      showScr('play');
+      $('beat-tap').onclick=()=>{ i++; step(); };
+      return;
+    }
+    $('scr-play').innerHTML=`
+      <div class="vn-full" id="beat-tap">
+        <div class="vn-full-bg">${img(e.img,'',e.scene)||''}</div>
+        ${e.npcImg?img(e.npcImg,'vn-full-portrait',speaker):''}
+        <div class="vn-full-top">
+          <span class="vn-full-tag">${e.emo||'🏮'} ${esc(e.scene||'')}</span>
+          <span class="vn-full-back" onclick="event.stopPropagation();renderHub()">✕ 撤回</span>
+        </div>
+        <div class="vn-full-box">
+          ${speaker?`<span class="vn-full-speaker">${esc(speaker)}</span>`:''}
+          <div class="vn-full-text">${vnFormat(b.text)}</div>
+          <div class="vn-tap-cue">${b.lead ? '開始' : (isLast?'繼續':'輕觸繼續')} <span class="tri">▼</span></div>
+        </div>
+      </div>`;
+    showScr('play');
+    $('beat-tap').onclick=()=>{ i++; step(); };
+  };
+  step();
+}
+function vnFormat(text){
+  // 只把「內容為英文字母開頭」的雙引號轉成引句,避免誤傷 HTML 屬性(class=、style=)與中文引號
+  return String(text).replace(/"([A-Za-z][^"]*)"/g, (m,p1)=>{
+    // 若前面緊接 = 號(HTML屬性),不轉換
+    return '<span class="en-quote">"'+p1+'"</span>';
+  });
+}
+
+/* ---- 遭遇:先播劇情 beats,再進學習段 ---- */
+async function runEncounter(e){
+  if(e.beats && !e._beatsShown){
+    e._beatsShown=true;
+    return playBeats(e, e.beats, ()=>runEncounterCore(e));
+  }
+  return runEncounterCore(e);
+}
+async function runEncounterCore(e){
+  if(e.type==='story') return runStory(e);
+  if(e.type==='investigate') return runInvestigate(e);
+  if(e.type==='combat') return runCombat(e);
+  if(e.type==='talk') return runTalk(e);
+}
+// 純劇情過場:播完 beats(可含選擇),再播 outro,直接接續下一站
+function runStory(e){
+  // beats 已在 runEncounter 播過,這裡處理 choice 與 outro
+  if(e.choice && !e._chosen){
+    return renderChoice(e);
+  }
+  if(e.outro){ return playBeats(e, e.outro, ()=>advanceToNext()); }
+  advanceToNext();
+}
+// 劇情選擇(影響隱藏信任值)
+function renderChoice(e){
+  $('scr-play').innerHTML=`<div class="vn-stage">
+    <div class="vn-bg">
+      ${img(e.img,'bg',e.scene)||''}
+      <span class="vn-scene-tag">${e.emo||'🏮'} ${esc(e.scene||'')}</span>
+      <span class="vn-back" onclick="renderHub()">✕ 撤回</span>
+      ${e.npcImg?img(e.npcImg,'vn-portrait',e.npc||e.scene):''}
+    </div>
+    <div class="vn-panel">
+      <div class="vn-speaker">你的選擇</div>
+      <p class="vn-text" style="font-size:16px;flex:none;margin-bottom:14px">${esc(e.choice.q)}</p>
+      ${e.choice.options.map((o,i)=>`<button class="vn-opt choice-opt" data-i="${i}" style="display:block;text-align:left">
+        <b style="color:var(--ink)">${esc(o.label)}</b>${o.hint?`<span style="display:block;font-size:12.5px;color:var(--dim);font-style:italic;margin-top:4px">${esc(o.hint)}</span>`:''}
+      </button>`).join('')}
+    </div>
+  </div>`;
+  showScr('play');
+  document.querySelectorAll('.choice-opt').forEach(btn=>{
+    btn.onclick=()=>{
+      const o=e.choice.options[+btn.dataset.i];
+      e._chosen=true;
+      if(o.trust){ applyTrust(o.trust); }
+      if(e.outro){ playBeats(e, e.outro, ()=>advanceToNext()); }
+      else advanceToNext();
+    };
+  });
+}
+// 隱藏信任值系統
+function applyTrust(delta){
+  if(!DB.trust) DB.trust={};
+  for(const k in delta){ DB.trust[k]=(DB.trust[k]||0)+delta[k]; }
+  save();
+}
+async function runInvestigate(e){
+  const qs=await withLoading('破譯字跡中…',()=>gemini(
+`你是英文老師兼1920年代偵探小說作家。為程度「${DB.settings.level}」的台灣學生出 ${e.n} 題單字題。
+場景:${e.scene}。素材主題:${e.theme}。氛圍:偵探詭異(不血腥)。
+每題給一句英文線索(日誌/警語/信件其中一句,內含一個目標單字),問該單字意思。單字要符合程度且實用。
+回傳 JSON 陣列:[{"clue":"英文線索句","q":"中文提問,例如:句中的 vanish 是什麼意思?","word":"目標單字","pos":"n.|v.|adj.|adv.","options":["繁中選項1","2","3","4"],"answer":0,"explain":"繁中詳解:單字意思、用法、常見搭配、記憶訣竅(90字內)","word_zh":"單字的中文意思","example_en":"另一個例句","example_zh":"例句翻譯"}]`));
+  if(!qs||!Array.isArray(qs)) return;
+  let i=0, got=0;
+  const step=()=>{
+    if(i>=qs.length) return finishInvestigate(e,got,qs);
+    $('scr-play').innerHTML=vnQuestionStage(e, `破譯 ${i+1} / ${qs.length}`, i/qs.length);
+    showScr('play');
+    renderQuestion($('vn-qbox'), qs[i], {kind:'inv', topic:'單字', onDone:(ok)=>{
+      if(ok){ DB.prog.clues += ($('vn-qbox')._opts._gain||1); got++; gainXP('inv',1); }
+      else if($('vn-qbox')._opts._hurt) hurt('san');
+      save(); i++; step();
+    }});
+  };
+  step();
+}
+// 視覺小說式的答題舞台：背景圖上半 + 題目框下半
+function vnQuestionStage(e, progressLabel, ratio){
+  return `<div class="vn-stage">
+    <div class="vn-bg">
+      ${img(e.img,'bg',e.scene)||''}
+      <span class="vn-scene-tag">${e.emo||'🏮'} ${esc(e.scene||'')}</span>
+      <span class="vn-back" onclick="renderHub()">✕ 撤回</span>
+      ${e.npcImg?img(e.npcImg,'vn-portrait',e.npc||e.scene):''}
+    </div>
+    <div class="vn-panel">
+      <div class="muted" style="font-size:12px">${progressLabel}</div>
+      <div class="progress" style="margin:6px 0 12px"><i style="width:${ratio*100}%"></i></div>
+      <div id="vn-qbox"></div>
+    </div>
+  </div>`;
+}
+function finishInvestigate(e,got,qs){
+  const newWords=qs.filter(q=>q.word && !DB.deck.find(c=>c.word.toLowerCase()===q.word.toLowerCase()));
+  $('scr-play').innerHTML=`${statusBar()}
+    <div class="card center"><div style="font-size:40px">🔎</div>
+      <h3 class="serif">${esc(e.scene)} · 調查完成</h3>
+      <p class="muted">破譯成功 ${got}/${qs.length} · 目前線索 ${DB.prog.clues}</p></div>
+    ${newWords.length?`<div class="card"><b>📦 破譯出的單字,收為卡牌:</b>
+      ${newWords.map(q=>`<div class="minirow"><b class="en">${esc(q.word)}</b><span class="tag">${esc(q.pos)}</span>
+        <span class="muted">${esc(q.word_zh)}</span>
+        <button class="speakbtn" style="margin-left:auto" onclick="speak('${qesc(q.word)}')">🔊</button></div>`).join('')}
+      <div style="height:10px"></div>
+      <button class="btn blue" id="take-cards">全部收入牌庫 🃏</button></div>`:''}
+    <button class="btn" id="inv-continue">${e.outro?'繼續 →':'前往下一站 →'}</button>`;
+  showScr('play');
+  const tb=$('take-cards');
+  if(tb) tb.onclick=()=>{ newWords.forEach(q=>addCard({word:q.word, zh:q.word_zh, pos:q.pos,
+      example_en:q.example_en, example_zh:q.example_zh, usage:''}));
+    tb.textContent='已收入 ✓'; tb.disabled=true; toast('卡牌入庫!'); };
+  // 收卡後直接接續:有 outro 先播劇情,再進下一站,不跳回事務所
+  $('inv-continue').onclick=()=>{
+    if(e.outro){ playBeats(e, e.outro, ()=>advanceToNext()); }
+    else advanceToNext();
+  };
+}
+// 直接推進到下一個遭遇(不跳回事務所,消除中斷感)
+function advanceToNext(){
+  DB.prog.enc++; save();
+  const pr=DB.prog;
+  if(pr.enc < CH1.encounters.length){ runEncounter(CH1.encounters[pr.enc]); }
+  else if(!pr.done){ runBoss(); }
+  else { renderHub(); }
+}
+function advance(){ DB.prog.enc++; save(); renderHub(); }
+
+/* ---- 對抗遭遇(文法) ---- */
+async function runCombat(e, boss){
+  const en = boss? CH1.boss : e.enemy;
+  const n = boss? CH1.boss.n : e.n;
+  const qs=await withLoading('霧中有東西在動…',()=>gemini(
+`你是英文老師。為程度「${DB.settings.level}」的台灣學生出 ${n} 題英文文法選擇題,主題混合(時態、助動詞、介系詞、冠詞、比較級、關係代名詞等,依程度)。
+題目句子的內容請帶有1920年代港口、霧、燈塔、神秘事件的氛圍(不血腥)。克漏字用 ____。
+回傳 JSON 陣列:[{"q":"題目英文句","options":["4個英文選項"],"answer":0,"explain":"繁中詳解:考哪個文法點、為何對、其他為何錯(100字內)","topic":"文法主題如:過去式"}]`));
+  if(!qs||!Array.isArray(qs)) return;
+  let i=0, ehp=en.hp;
+  const step=()=>{
+    if(ehp<=0) return winCombat(e,en,boss);
+    if(i>=qs.length){ // 題目用完未擊倒 → 再戰
+      $('scr-play').innerHTML=`${statusBar()}
+        <div class="card center"><div style="font-size:40px">${en.emo}</div>
+        <h3 class="serif">${esc(en.name)} 仍在霧中徘徊…</h3>
+        <p class="muted">它的低語還剩 ${ehp} 分力量。深呼吸,再次迎戰。</p>
+        <button class="btn" onclick="${boss?'runBoss()':'playNext()'}">再戰 ⚔️</button>
+        <div style="height:8px"></div>
+        <button class="btn ghost" onclick="renderHub()">先撤回事務所</button></div>`;
+      showScr('play'); return;
+    }
+    $('scr-play').innerHTML=`<div class="vn-stage">
+      <div class="vn-bg">
+        ${img((boss?CH1.boss:e).img,'bg',(boss?CH1.boss:e).scene)||''}
+        <span class="vn-scene-tag">${(boss?CH1.boss:e).emo||'👤'} ${esc((boss?CH1.boss:e).scene||en.name)}</span>
+        <span class="vn-back" onclick="renderHub()">✕ 撤回</span>
+      </div>
+      <div class="vn-panel">
+        <div class="enemy" style="margin-bottom:10px"><span class="emo" id="enemy-emo">${en.emo}</span>
+          <div style="flex:1"><b>${esc(en.name)}</b>
+          <div class="bar"><i style="width:${ehp/en.hp*100}%"></i></div>
+          <div class="muted" style="font-size:12px">低語強度 ${ehp}/${en.hp} · 答對文法即可削弱它</div></div></div>
+        <div id="vn-qbox"></div>
+      </div>
+    </div>`;
+    showScr('play');
+    renderQuestion($('vn-qbox'), qs[i], {kind:'combat', topic:qs[i].topic||'文法', onDone:(ok)=>{
+      if(ok){ ehp -= 1+($('vn-qbox')._opts._gain>2?1:0); gainXP('will',1);
+        const em=$('enemy-emo'); if(em) em.classList.add('shake'); }
+      else if($('vn-qbox')._opts._hurt) hurt('hp');
+      i++; step();
+    }});
+  };
+  step();
+}
+function winCombat(e,en,boss){
+  if(boss) return chapterEnding();
+  DB.prog.clues+=2; save();
+  $('scr-play').innerHTML=`${statusBar()}
+    <div class="card center"><div style="font-size:44px">💨</div>
+      <h3 class="serif">${esc(en.name)} 散成了霧</h3>
+      <p class="muted">你的句子像火光一樣準確。線索 +2(目前 ${DB.prog.clues})</p></div>
+    <button class="btn" id="combat-continue">${e&&e.outro?'繼續 →':'前往下一站 →'}</button>`;
+  showScr('play');
+  $('combat-continue').onclick=()=>{
+    if(e&&e.outro){ playBeats(e, e.outro, ()=>advanceToNext()); }
+    else advanceToNext();
+  };
+}
+
+/* ---- 交涉遭遇(口說) ---- */
+let talkState=null;
+function talkSystem(e){
+  return `You are role-playing "${e.npc}" in a 1926 foggy harbor town detective story. You ONLY speak English, suited to a Taiwanese learner at ${DB.settings.level==='高中入門'?'high-school beginner':'junior high school'} level (short, clear sentences, max 2 per turn). Stay in character: a bit mysterious but kind. The player (a detective) is trying to: ${e.mission}. Reveal information gradually over about 3 exchanges. Mild eerie mood, never gory.`;
+}
+async function runTalk(e){
+  talkState={e, hist:[]};
+  const r=await withLoading('推開酒館的門…',()=>gemini(
+    `Open the scene with your first line to the detective. JSON: {"reply":"your English line","hint":"給玩家的繁中提示:可以怎麼用英文回(25字內)"}`,
+    {system:talkSystem(e)}));
+  if(!r){ renderHub(); return; }
+  talkState.hist.push({role:'ai',text:r.reply,hint:r.hint});
+  renderTalk(); speak(r.reply,null,{male:true});
+}
+function renderTalk(){
+  const e=talkState.e;
+  $('scr-play').innerHTML=`<div class="vn-stage">
+    <div class="vn-bg">
+      ${img(e.img,'bg',e.scene)||''}
+      <span class="vn-scene-tag">${e.emo||'🍺'} ${esc(e.scene||'')}</span>
+      <span class="vn-back" onclick="renderHub()">✕ 撤回</span>
+      ${e.npcImg?img(e.npcImg,'vn-portrait vn-portrait-static',e.npc||'Old Joe'):''}
+    </div>
+    <div class="vn-panel">
+      <div class="muted" style="font-size:12px">🎯 ${esc(e.mission)} · 已對話 ${talkState.hist.filter(m=>m.role==='me').length} 輪</div>
+      <div class="chat" id="talk-chat" style="margin:10px 0; max-height:34vh; overflow-y:auto"></div>
+      <div class="center">
+        <button class="micbtn" id="mic"
+          ontouchstart="micDown(event)" ontouchend="micUp(event)"
+          onmousedown="micDown(event)" onmouseup="micUp(event)">🎤</button>
+        <p class="muted" style="margin-top:6px" id="mic-hint">按住,用英文開口</p>
+        <div class="flexrow"><input class="field en" id="type-input" placeholder="或打字(備用)" style="flex:1">
+          <button class="btn small blue" onclick="sendTyped()">送出</button></div>
+        <div style="height:8px"></div>
+        ${talkState.hist.filter(m=>m.role==='me').length>=2?'<button class="btn small" onclick="endTalk()">結束交涉,結算 →</button>':''}
+      </div>
+    </div>
+  </div>`;
+  showScr('play');
+  drawChat();
+}
+function drawChat(){
+  const chat=$('talk-chat'); if(!chat) return;
+  chat.innerHTML=talkState.hist.map(m=> m.role==='ai'
+    ? `<div class="bub ai"><span class="en">${esc(m.text)}</span>
+        <button class="speakbtn" style="width:28px;height:28px;font-size:13px" onclick="speak('${qesc(m.text)}',null,{male:true})">🔊</button>
+        ${m.hint?`<div class="hint">💡 ${esc(m.hint)}</div>`:''}</div>`
+    : `<div class="bub me en">${esc(m.text)}</div>`).join('');
+  chat.scrollTop = chat.scrollHeight;
+}
+let rec=null, recFinal='';
+function micDown(ev){ ev.preventDefault();
+  if(!SRX) return toast('此瀏覽器不支援語音,請用打字');
+  speechSynthesis.cancel(); recFinal='';
+  rec=new SRX(); rec.lang='en-US'; rec.interimResults=true; rec.continuous=true;
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript; recFinal=t;};
+  rec.onerror=e=>{ if(e.error==='not-allowed') toast('請允許麥克風權限'); };
+  try{ rec.start(); $('mic').classList.add('rec'); $('mic-hint').textContent='聆聽中…放開送出'; }catch(_){}
+}
+function micUp(ev){ ev.preventDefault(); if(!rec) return;
+  rec.onend=()=>{ $('mic')?.classList.remove('rec'); const t=recFinal.trim();
+    if(t) sendTalk(t); else toast('沒聽清楚,再試一次'); };
+  try{ rec.stop(); }catch(_){}
+}
+function sendTyped(){ const v=$('type-input').value.trim(); if(!v)return; $('type-input').value=''; sendTalk(v); }
+async function sendTalk(text){
+  if(talkState._busy) return;  // 防連點:對話進行中不重複送出
+  talkState._busy=true;
+  talkState.hist.push({role:'me',text}); drawChat();
+  const convo=talkState.hist.map(m=>(m.role==='ai'?'NPC: ':'Detective: ')+m.text).join('\n');
+  const r=await withLoading('Old Joe 瞇起眼…',()=>gemini(
+    `Conversation:\n${convo}\n\nContinue as the NPC. JSON: {"reply":"English line","hint":"繁中提示(25字內)"}`,
+    {system:talkSystem(talkState.e)}));
+  talkState._busy=false;
+  if(!r) return;
+  talkState.hist.push({role:'ai',text:r.reply,hint:r.hint});
+  drawChat(); speak(r.reply,null,{male:true});
+  // 只更新底部的「結束交涉」按鈕顯示,不整個重繪(避免立繪閃爍與對話重複)
+  refreshTalkFooter();
+}
+function refreshTalkFooter(){
+  const meCount=talkState.hist.filter(m=>m.role==='me').length;
+  const mh=$('mic-hint'); if(mh) mh.parentElement.querySelector('.muted');
+  const foot=document.querySelector('.vn-panel .center');
+  if(foot && meCount>=2 && !foot.querySelector('.btn.small:not(.blue)')){
+    const b=document.createElement('button');
+    b.className='btn small'; b.textContent='結束交涉,結算 →'; b.onclick=()=>endTalk();
+    foot.appendChild(b);
+  }
+  // 更新輪數顯示
+  const info=document.querySelector('.vn-panel .muted');
+  if(info) info.innerHTML=`🎯 ${esc(talkState.e.mission)} · 已對話 ${meCount} 輪`;
+}
+async function endTalk(){
+  DB.gstats.speakCount = (DB.gstats.speakCount||0) + 1; save();
+  const convo=talkState.hist.map(m=>(m.role==='ai'?'NPC: ':'Detective: ')+m.text).join('\n');
+  const fb=await withLoading('整理筆記與回饋…',()=>gemini(
+`你是台灣英文家教兼遊戲主持人。玩家(Detective)剛在偵探遊戲中用英文交涉,任務:「${talkState.e.mission}」。逐字稿:
+"""${convo.slice(0,3000)}"""
+回傳 JSON(繁中台灣用語):
+{"success":true或false(玩家是否大致達成任務,寬鬆認定,有開口努力就傾向成功),
+"info":"NPC 透露的劇情情報摘要(繁中,40字內,銜接『燈塔守失蹤』主線)",
+"good":["玩家英文表現好的地方"](1-2),
+"fix":["文法或用字修正:原句→正確說法→簡短說明"](1-3,沒錯就稱讚),
+"better":["更道地的說法建議"](1-2),
+"slang":{"phrase":"從對話情境延伸教一句道地英文口語/俚語","zh":"意思","example_en":"例句","example_zh":"翻譯"},
+"cheer":"一句鼓勵"}`));
+  if(!fb){ renderHub(); return; }
+  const ok=!!fb.success;
+  if(ok){ DB.prog.clues+=2; gainXP('talk',2); } else gainXP('talk',1);
+  if(fb.slang && !DB.slang.find(s=>s.phrase===fb.slang.phrase)) DB.slang.push(fb.slang);
+  save();
+  const sec=(emo,t,arr)=>(arr&&arr.length)?`<div style="margin-top:10px"><b>${emo} ${t}</b>${arr.map(x=>`<div class="clue" style="border-style:solid">${esc(x)}</div>`).join('')}</div>`:'';
+  $('scr-play').innerHTML=`${statusBar()}
+    <div class="card"><span class="tag ${ok?'':'amber'}">${ok?'✓ 交涉成功 · 線索 +2':'✗ Joe 沒有全說,但你學到了東西'}</span>
+      <p class="story" style="margin:10px 0 0">🗒 ${esc(fb.info||'')}</p></div>
+    <div class="card"><b>📋 口說回饋</b>
+      ${sec('👏','做得好',fb.good)}${sec('✏️','修正',fb.fix)}${sec('💬','更道地',fb.better)}
+      ${fb.slang?`<div style="margin-top:10px"><b>🗣 順手學一句</b>
+        <div class="minirow"><b class="en">${esc(fb.slang.phrase)}</b><span class="muted">${esc(fb.slang.zh)}</span>
+        <button class="speakbtn" style="margin-left:auto" onclick="speak('${qesc(fb.slang.phrase)}')">🔊</button></div>
+        <div class="muted en">${esc(fb.slang.example_en)}</div><div class="muted">${esc(fb.slang.example_zh)}</div></div>`:''}
+      <div class="explain" style="margin-top:10px">💙 ${esc(fb.cheer||'')}</div></div>
+    <button class="btn" onclick="advanceToNext()">前往下一站 →</button>`;
+  showScr('play');
+}
+
+/* ---- 頭目戰與章節結局 ---- */
+function runBoss(){
+  const b=CH1.boss;
+  if(b.beats && !b._beatsShown){
+    b._beatsShown=true;
+    return playBeats(b, b.beats, ()=>runCombat(null,true));
+  }
+  runCombat(null,true);
+}
+function chapterEnding(){
+  const trueEnd = DB.prog.clues >= CH1.cluesForTrue;
+  $('scr-play').innerHTML=`${statusBar()}
+    <div class="card center"><div style="font-size:48px">${CH1.boss.emo}</div>
+      <h3 class="serif">低語者退入了深霧</h3>
+      <p class="muted">你收集的線索:🔎 ${DB.prog.clues}</p></div>
+    <div class="card"><b>燈室裡,周百川的最後一頁日誌就在眼前。你——</b>
+      <div style="height:12px"></div>
+      <button class="btn" onclick="epilogue(${trueEnd?'true':'false'},1)">📖 讀完它,直面真相</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" onclick="epilogue(false,2)">🔥 燒了它,讓霧港安睡</button>
+      ${trueEnd?'<p class="muted" style="margin-top:10px">🔎 線索充足:你能看見「真結局」。</p>':'<p class="muted" style="margin-top:10px">線索不足 '+CH1.cluesForTrue+',真相仍有一層霧。(可重新調查收集更多)</p>'}
+    </div>`;
+  showScr('play');
+}
+function epilogue(trueEnd, choice){
+  const txt = choice===2
+    ? '火舌捲走最後一個英文字母。霧,似乎淡了一點。但深夜的浪聲裡,你偶爾還是聽得見——有人在拼一個你沒學過的單字。'
+    : trueEnd
+      ? '日誌最後寫著:"The fog speaks. Learn its words, or be spoken." 周百川沒有失蹤——他走進霧裡,去「學它的語言」了。而現在,你的英文已經足以跟上他的腳步。<br><br>你握緊口袋裡那條褪色的紅髮帶。海平線的盡頭,霧短暫地散開一瞬——你彷彿看見兩個太陽的倒影,一閃即逝。<br>浪聲深處,好像有什麼,正在合唱。'
+      : '字跡被海水暈開,你只拼湊出一半:"...the fog... learn... or be..." 你需要更多線索、更強的英文,才能讀懂全貌。';
+  DB.prog.done=true; DB.prog.enc=ENC_TOTAL; save();
+  $('scr-play').innerHTML=`
+    <div class="card"><span class="tag amber">${trueEnd&&choice===1?'🌟 真結局':'結局'}</span>
+      <p class="story" style="margin:10px 0 0">${txt}</p></div>
+    <div class="card center"><b>第一章 完</b>
+      <p class="muted">答題正確率 ${DB.gstats.total?Math.round(DB.gstats.correct/DB.gstats.total*100)+'%':'–'} · 牌庫 ${DB.deck.length} 張 · 俚語 ${DB.slang.length} 句</p></div>
+    <button class="btn" onclick="renderHub()">回事務所</button>`;
+  showScr('play');
+}
+
+/* ---- 夢魘(錯題 SRS) ---- */
+let nmQueue=[], nmReturnToPlay=false;
+function startNightmares(thenPlay){
+  nmQueue=dueNightmares(); nmReturnToPlay=!!thenPlay;
+  if(!nmQueue.length) return;
+  nextNightmare();
+}
+function nextNightmare(){
+  if(!nmQueue.length){
+    $('scr-play').innerHTML=`<div class="card center"><div style="font-size:44px">🌅</div>
+      <h3 class="serif">夢魘暫退</h3><p class="muted">已淨化 ${DB.gstats.purified} 個夢魘。</p>
+      <button class="btn" onclick="${nmReturnToPlay?'playNext()':'renderHub()'}">${nmReturnToPlay?'繼續冒險 →':'回事務所'}</button></div>`;
+    showScr('play'); return;
+  }
+  const nm=nmQueue[0];
+  $('scr-play').innerHTML=`${statusBar()}
+    <span class="tag" style="background:#3A2412;color:var(--bad)">😱 夢魘來襲 · 剩 ${nmQueue.length}</span>
+    <div class="card"><p class="muted" style="margin:0 0 10px">這是你曾答錯的題目。答對,就能永遠淨化它。</p>
+      <div id="q-box"></div></div>`;
+  showScr('play');
+  renderQuestion($('q-box'), nm, {kind:'nightmare', onDone:(ok)=>{
+    const x=nmQueue.shift();
+    if(ok){ DB.nightmares=DB.nightmares.filter(n=>n!==x); DB.gstats.purified++; gainXP('will',2);
+      toast('✨ 夢魘淨化!'); }
+    else{ x.fails++; x.next=Date.now()+SRS[0]*DAY; hurt('san'); }
+    save(); nextNightmare();
+  }});
+}
+
+/* ================= 俚語手帳 ================= */
+function renderSlang(){
+  $('scr-slang').innerHTML=`
+    <div class="backrow"><button class="backbtn" onclick="renderHub()">← 回事務所</button></div>
+    <h2 class="serif" style="font-size:22px">📓 俚語手帳</h2>
+    <p class="muted" style="margin:4px 0 14px">交涉與每日委託中學到的道地口語。</p>
+    ${DB.slang.length?DB.slang.map(s=>`<div class="card" style="padding:14px 16px">
+      <div class="flexrow"><b class="en">${esc(s.phrase)}</b><span class="muted">${esc(s.zh)}</span>
+        <button class="speakbtn" style="margin-left:auto" onclick="speak('${qesc(s.phrase)}')">🔊</button></div>
+      <div class="muted en" style="margin-top:4px">${esc(s.example_en||'')}</div>
+      <div class="muted">${esc(s.example_zh||'')}</div></div>`).join('')
+    :`<div class="empty"><span class="emo">🍺</span>還沒收集到俚語。<br>去酒館跟 Old Joe 聊聊吧。</div>`}`;
+  showScr('slang');
+}
+
+/* ================= 學習護照 ================= */
+function renderPassport(){
+  const g=DB.gstats;
+  const acc = g.total?Math.round(g.correct/g.total*100):0;
+  const masteredWords = DB.deck.filter(c=>c.srs && c.srs.level>=2).length;
+  const topics = Object.entries(g.topicStats||{}).sort((a,b)=>b[1].t-a[1].t);
+  const topicBar = topics.length ? topics.map(([name,s])=>{
+    const p = s.t?Math.round(s.c/s.t*100):0;
+    const col = p>=70?'var(--cls-adj)':p>=40?'var(--gold)':'var(--cls-verb)';
+    return `<div style="margin-bottom:10px">
+      <div class="flexrow" style="font-size:13px"><span>${esc(name)}</span><span class="spacer"></span>
+        <span class="muted">${s.c}/${s.t} · ${p}%</span></div>
+      <div style="height:6px;background:var(--deep);border:1px solid var(--teal-line);margin-top:3px">
+        <div style="height:100%;width:${p}%;background:${col}"></div></div></div>`;
+  }).join('') : '<div class="muted">還沒有文法練習紀錄,去「文法練習」開始吧!</div>';
+
+  $('scr-passport').innerHTML=`
+    <div class="backrow"><button class="backbtn" onclick="renderHub()">← 回事務所</button></div>
+    <h2 class="serif" style="font-size:22px;margin-bottom:4px">📖 我的學習護照</h2>
+    <p class="muted" style="margin:0 0 16px">你在霧港學到的每一樣東西,都記在這裡。</p>
+
+    <div class="vitals" style="margin-bottom:16px">
+      <div class="vital"><div class="vl">📚 單字卡</div><div class="big">${DB.deck.length}</div></div>
+      <div class="vital"><div class="vl">✓ 已精熟</div><div class="big">${masteredWords}</div></div>
+      <div class="vital"><div class="vl">🗣 俚語</div><div class="big">${DB.slang.length}</div></div>
+    </div>
+    <div class="vitals" style="margin-bottom:16px">
+      <div class="vital"><div class="vl">🎯 答對率</div><div class="big">${acc}%</div></div>
+      <div class="vital"><div class="vl">💬 口說次數</div><div class="big">${g.speakCount||0}</div></div>
+      <div class="vital"><div class="vl">✨ 淨化夢魘</div><div class="big">${g.purified||0}</div></div>
+    </div>
+
+    <div class="card">
+      <b class="serif" style="font-size:15px">📊 各文法主題掌握度</b>
+      <div style="margin-top:12px">${topicBar}</div>
+    </div>
+
+    <div class="card">
+      <b class="serif" style="font-size:15px">🌱 學習軌跡</b>
+      <p class="muted" style="margin:8px 0 0">總共練習 ${g.total} 題 · 答對 ${g.correct} 題 · 連續學習 ${DB.streak.count} 天。<br>
+      ${acc>=80?'你的英文正在變強,霧也怕你了。':acc>=50?'穩定進步中,繼續保持!':'剛起步,每一題都算數,別急。'}</p>
+    </div>
+    <button class="btn ghost" onclick="renderHub()">回事務所</button>`;
+  showScr('passport');
+}
+
+/* ================= 設定 ================= */
+function openSettings(){
+  $('settings-sheet').innerHTML=`
+    <h3 style="font-size:20px">⚙️ 設定</h3>
+    <div style="margin-top:12px"><b style="font-size:13.5px;color:var(--amber)">GEMINI API 金鑰</b>
+      <input class="field en" id="set-key" value="${esc(apiKey())}" placeholder="AIza..." style="margin-top:6px"></div>
+    <div style="margin-top:12px"><b style="font-size:13.5px;color:var(--amber)">學習難度</b>
+      <select class="field" id="set-level" style="margin-top:6px">
+        ${LEVELS.map(l=>`<option ${DB.settings.level===l?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div style="margin-top:14px; padding:12px 14px; background:var(--amber-soft); border:1px solid var(--gold-dk); border-radius:6px">
+      <label class="flexrow" style="cursor:pointer; gap:10px">
+        <input type="checkbox" id="set-testmode" ${testMode()?'checked':''} style="width:20px; height:20px; flex:none; accent-color:var(--gold)">
+        <span><b style="font-size:13.5px;color:var(--gold-lt)">🧪 測試模式</b>
+        <span class="muted" style="display:block; font-size:12px; margin-top:2px">用預設假資料跑遊戲,免 API 金鑰。題目與對話為固定範例,方便試玩流程。</span></span>
+      </label></div>
+    <div style="height:14px"></div>
+    <button class="btn" onclick="saveSettings()">儲存 ✓</button>
+    <div class="divider"></div>
+    <div class="flexrow">
+      <button class="btn ghost" onclick="exportData()">📤 匯出進度</button>
+      <button class="btn ghost" onclick="$('import-file').click()">📥 匯入進度</button></div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+    <div style="height:10px"></div>
+    <button class="btn ghost" style="color:var(--bad)" onclick="resetAll()">🗑 刪除存檔重新開始</button>
+    <p class="muted" style="margin-top:12px;font-size:12.5px">進度存在這支手機。換手機前先「匯出進度」備份。</p>`;
+  $('settings-overlay').classList.add('show');
+}
+function saveSettings(){
+  const k=$('set-key').value.trim(); if(k) localStorage.setItem('fog_key',k);
+  DB.settings.level=$('set-level').value; save();
+  // 測試模式開關
+  const tm=$('set-testmode');
+  if(tm){ if(tm.checked) localStorage.setItem('fog_testmode','1'); else localStorage.removeItem('fog_testmode'); }
+  $('settings-overlay').classList.remove('show');
+  toast(testMode()?'已儲存 · 🧪 測試模式開啟':'已儲存 ✓');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`霧港奇談存檔-${todayStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
+  toast('已下載存檔 ✓');
+}
+function importData(input){
+  const f=input.files[0]; if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{ try{ const d=JSON.parse(fr.result);
+      if(!Array.isArray(d.deck)) throw 0;
+      DB=Object.assign(defaults(),d); save(); toast('匯入成功 ✓');
+      $('settings-overlay').classList.remove('show');
+      DB.player?renderHub():renderCharSelect();
+    }catch(_){ toast('⚠️ 檔案格式不對'); } };
+  fr.readAsText(f);
+}
+function resetAll(){
+  if(!confirm('確定刪除全部進度?無法復原!'))return;
+  localStorage.removeItem('fog_data'); localStorage.removeItem('fog_key'); location.reload();
+}
+function saveKey(){
+  const k=$('key-input').value.trim();
+  if(!k||!k.startsWith('AIza')) return toast('金鑰好像不對,應為 AIza 開頭');
+  localStorage.setItem('fog_key',k);
+  $('key-overlay').classList.remove('show'); toast('燈塔亮了 🔦');
+  enterGame();
+}
+function enableTestModeAndPlay(){
+  localStorage.setItem('fog_testmode','1');
+  $('key-overlay').classList.remove('show');
+  toast('🧪 測試模式開啟');
+  enterGame();
+}
+
+/* ================= 入口 ================= */
+function enterGame(){
+  if(!testMode() && !apiKey()){ $('key-overlay').classList.add('show'); return; }
+  updateStreak(); refreshDust();
+  if(!DB.player) renderCharSelect(); else { renderHub(); }
+}
+(function init(){
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+})();
+
+</script>
+</body>
+</html>
